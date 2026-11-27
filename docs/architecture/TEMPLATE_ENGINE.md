@@ -1,0 +1,255 @@
+# Schema-Driven Template Engine Architecture: UTSOB
+
+**Platform Name:** **UTSOB** (উৎসব)  
+**Document:** `docs/architecture/TEMPLATE_ENGINE.md`  
+**Status:** Completed & Verified  
+**Date:** 2026-11-27  
+**Author:** Principal Technical Architect & Core Systems Engineer  
+
+---
+
+## 1. Architectural Philosophy & Engine Evaluation
+
+A major technical failure of early invitation platforms was hardcoding monolithic templates directly into HTML/Blade files. This resulted in extreme code duplication, fragile updates, and the inability to introduce new designs without refactoring the application core.
+
+To achieve infinite scalability, UTSOB implements a **Decoupled, Schema-Driven Modular Template Engine**. 
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                   UTSOB TEMPLATE ENGINE BLUEPRINT                      │
+├────────────────────────────────────────────────────────────────────────┤
+│ 1. TEMPLATE CONTRACT (JSON Schema)                                     │
+│    • Declares supported slots, default themes, tokens, layout variants │
+├────────────────────────────────────────────────────────────────────────┤
+│ 2. EVENT INSTANCE PAYLOAD (User Data Store)                            │
+│    • Stores creator text, uploaded media IDs, enabled modules, themes  │
+├────────────────────────────────────────────────────────────────────────┤
+│ 3. THEME TOKEN COMPILER                                                │
+│    • Dynamically compiles user colors, typography, and spacing into   │
+│      scoped CSS Custom Properties (`:root` or `.utsob-theme-scope`)    │
+├────────────────────────────────────────────────────────────────────────┤
+│ 4. MODULAR COMPONENT REGISTRY                                          │
+│    • Independent, reusable UI components (Envelope, Hero, Countdown,   │
+│      Timeline, Gallery, RSVP, Map, Guestbook)                          │
+├────────────────────────────────────────────────────────────────────────┤
+│ 5. DUAL-MODE RENDER PIPELINE                                           │
+│    ├── Studio Preview: Client-side reactive postMessage bridge         │
+│    └── Production Edge: Server-rendered SSR Blade / Vue with Redis     │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+### Why a Schema-Driven Engine Is Essential:
+1. **Zero-Downtime Template Publishing:** New templates can be created as JSON configuration files and registered into the database without touching core business logic or redeploying the backend.
+2. **Backward-Compatible Versioning:** Old events remain visually and functionally intact even when a template is upgraded to version 2.0.
+3. **Multi-Platform Rendering:** The exact same JSON payload can be rendered by web browsers, server-side PDF generators, and headless mobile apps.
+4. **Strict Safety & Isolation:** User-generated content is sanitized and bound to strict data types, eliminating script injection or visual layout breaking.
+
+---
+
+## 2. Template Structure & Anatomy
+
+Every template package in UTSOB consists of four standardized elements:
+
+```
+resources/templates/
+└── royal-heritage/
+    ├── template.json         # Manifest, Schema & Component Slot Bindings
+    ├── assets/               # Decorative SVG borders, motifs, floral crests
+    │   ├── border-corner.svg
+    │   └── wax-seal-crest.svg
+    └── styles/               # Scoped CSS overrides (optional)
+        └── theme-overrides.css
+```
+
+### Core Anatomy:
+* **`manifest`**: Metadata including unique identifier, semantic version, author, category, supported languages, and tags.
+* **`theme_schema`**: Definable aesthetic tokens (color palettes, font pairings, container borders, animation styles).
+* **`slots`**: Declarations of supported sections (Hero, Countdown, Story, Itinerary, Gallery, RSVP, Guestbook).
+* **`default_content`**: Rich sample data enabling instant live preview before any user customization.
+
+---
+
+## 3. Dynamic Theming & Token Injection
+
+Rather than writing custom CSS per template, UTSOB compiles theme configurations into standard **CSS Custom Properties** applied directly to the document root or template wrapper:
+
+```css
+:root {
+  /* Dynamic Color Tokens */
+  --utsob-color-primary: #4A1521;
+  --utsob-color-secondary: #D4AF37;
+  --utsob-color-accent: #8E2800;
+  --utsob-color-background: #FDFBF7;
+  --utsob-color-surface: #FFFFFF;
+  --utsob-color-text-main: #2A2A2A;
+  --utsob-color-text-muted: #6B7280;
+
+  /* Dynamic Typography Tokens */
+  --utsob-font-display-latin: 'Playfair Display', Georgia, serif;
+  --utsob-font-display-bengali: 'Noto Serif Bengali', 'Tiro Bangla', serif;
+  --utsob-font-body-latin: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --utsob-font-body-bengali: 'Hind Siliguri', 'Kalpurush', sans-serif;
+
+  /* Spatial & Decorative Tokens */
+  --utsob-border-radius: 12px;
+  --utsob-container-max-width: 680px;
+  --utsob-shadow-elevation: 0 12px 28px -6px rgba(74, 21, 33, 0.12);
+}
+```
+
+When a user switches color palettes in the Creation Studio, a single lightweight JSON payload updates these CSS variables, achieving **sub-16ms visual re-rendering** with zero layout thrashing.
+
+---
+
+## 4. Component Registry & Dynamic Slot System
+
+The render engine maintains a centralized **Component Registry**. Each section type maps to a standalone, isolated component:
+
+```
+┌────────────────────────────────────────────────────────┐
+│                   COMPONENT REGISTRY                   │
+├──────────────────────┬─────────────────────────────────┤
+│ Slot Type            │ Responsible Component           │
+├──────────────────────┼─────────────────────────────────┤
+│ `envelope_reveal`    │ EnvelopeReveal.blade.php / .vue │
+│ `hero_header`        │ HeroHeader.blade.php / .vue     │
+│ `countdown_timer`    │ CountdownClock.blade.php / .vue │
+│ `story_timeline`     │ StoryTimeline.blade.php / .vue  │
+│ `multi_itinerary`    │ MultiItinerary.blade.php / .vue │
+│ `venue_map`          │ VenueMap.blade.php / .vue       │
+│ `photo_gallery`      │ PhotoGallery.blade.php / .vue   │
+│ `rsvp_form`          │ RsvpForm.blade.php / .vue       │
+│ `guestbook_wall`     │ GuestbookWall.blade.php / .vue  │
+│ `gifting_hub`        │ GiftingHub.blade.php / .vue     │
+└──────────────────────┴─────────────────────────────────┘
+```
+
+### Dynamic Execution Pipeline:
+1. Engine reads `event.payload.sections`.
+2. Filters out sections where `enabled == false`.
+3. Sorts active sections by the integer `order`.
+4. Dynamically invokes the corresponding component from the registry, injecting its isolated `content` slice.
+5. If an unknown section type is encountered, it gracefully skips without crashing the remaining page.
+
+---
+
+## 5. Media Pipeline & Responsive Optimization
+
+Images are critical for invitations but are the primary cause of slow mobile performance. UTSOB’s media engine enforces an automated optimization pipeline:
+
+```
+[ User Uploads Photo (e.g. 8MB JPEG/HEIC) ]
+                    │
+                    ▼
+[ Client-Side Crop & Initial Compress ] (Canvas API: converts to WebP <= 500KB)
+                    │
+                    ▼
+[ Secure Upload to UTSOB Storage ] (Cloudflare R2 / S3 / Local Storage)
+                    │
+                    ▼
+[ Server-Side Image Pipeline (Intervention Image / Libvips) ]
+    ├── Mobile Thumbnail:   480w WebP  (Quality 82)
+    ├── Tablet Responsive:  768w WebP  (Quality 85)
+    ├── Desktop Retina:    1200w WebP  (Quality 85)
+    └── OpenGraph Social:  1200x630 JPEG (Optimized for WhatsApp/FB crawlers)
+```
+
+In the template HTML, images are rendered with modern `srcset` and `loading="lazy"` attributes, ensuring mobile browsers only download the exact pixel density required.
+
+---
+
+## 6. Motion & Audio Orchestration Architecture
+
+The engine manages two high-delight, high-risk features: **Envelope Reveal Physics** and **Browser Audio Autoplay Handling**.
+
+### Audio Context Unlocking State Machine:
+```javascript
+// Ambient Audio Manager Lifecycle
+class UtsobAudioManager {
+  constructor(audioUrl) {
+    this.audioUrl = audioUrl;
+    this.audio = new Audio(audioUrl);
+    this.audio.loop = true;
+    this.audio.volume = 0; // Starts silent for fade-in
+    this.isPlaying = false;
+    this.isUnlocked = false;
+  }
+
+  // Bound to the physical touch on the "Envelope Reveal" button
+  unlockAndPlay() {
+    if (!this.audioUrl) return;
+
+    const playPromise = this.audio.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          this.isUnlocked = true;
+          this.isPlaying = true;
+          this.fadeIn(1500, 0.45); // Fade in over 1.5s to 45% volume
+          this.updateUiControls(true);
+        })
+        .catch((err) => {
+          // Autoplay blocked by OS power-saver or browser policy
+          console.warn("Autoplay gesture blocked; readying manual toggle.", err);
+          this.updateUiControls(false); // Keeps toggle in 'paused' state
+        });
+    }
+  }
+
+  fadeIn(durationMs, targetVolume) {
+    const step = 0.05;
+    const intervalTime = durationMs / (targetVolume / step);
+    const fadeTimer = setInterval(() => {
+      if (this.audio.volume < targetVolume - step) {
+        this.audio.volume += step;
+      } else {
+        this.audio.volume = targetVolume;
+        clearInterval(fadeTimer);
+      }
+    }, intervalTime);
+  }
+
+  toggle() {
+    if (this.isPlaying) {
+      this.audio.pause();
+      this.isPlaying = false;
+    } else {
+      this.audio.play();
+      this.isPlaying = true;
+    }
+    this.updateUiControls(this.isPlaying);
+  }
+}
+```
+
+---
+
+## 7. Dual-Mode Rendering Pipeline
+
+```
+                               ┌─────────────────────────────┐
+                               │     USER EVENT PAYLOAD      │
+                               └──────────────┬──────────────┘
+                                              │
+                    ┌─────────────────────────┴─────────────────────────┐
+                    ▼                                                   ▼
+       [ STUDIO PREVIEW MODE ]                              [ PRODUCTION PUBLISHED MODE ]
+  • Lives inside an isolated <iframe>                  • Direct URL: `utsob.me/e/{slug}`
+  • Parent Studio window sends payload updates         • Server-Side Rendered (Blade / Vue SSR)
+    via window.postMessage()                           • Fully cached in Redis / Varnish
+  • No network reload; updates DOM in 16ms             • Dynamic OpenGraph meta tags in <head>
+  • Simulated device dimension borders                 • Sub-1.2s First Contentful Paint (FCP)
+```
+
+---
+
+## 8. Template Versioning & Extension Strategy
+
+To guarantee that published events never break when design improvements are rolled out:
+1. Every template defines a semantic version: `version: "1.2.0"`.
+2. When a user publishes an event, the current template ID and active version are immutable locks stored in `events.template_version`.
+3. If version `2.0.0` introduces a breaking schema change (e.g., renaming a slot), the template engine routes legacy events through a backwards-compatibility transformer or loads the `v1` template renderer.
+
+---
+
+*This concludes the Template Engine Architecture. The concrete JSON Schema contracts are specified in `docs/architecture/TEMPLATE_SCHEMA.md`.*
