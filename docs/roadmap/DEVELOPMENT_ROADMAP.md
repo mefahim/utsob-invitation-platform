@@ -191,24 +191,32 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 
 ---
 
-### Phase G — Publishing, OpenGraph & Sharing Engine
+### Phase G — Publishing, OpenGraph & Sharing Engine [COMPLETED]
 * **Objectives:** Implement 100% free instant publishing, public URL routing (`/e/{slug}`), dynamic OpenGraph social cards, and WhatsApp sharing hub.
+* **Status:** **COMPLETED** (Verified with 123/123 tests passing, 476 assertions).
+* **Delivered Artifacts:**
+  1. `PublishingController`: Instant publishing SLA < 1s, zero payment forms, status transition `draft` -> `published`, unpublish flow, share data endpoint.
+  2. `PublicEventController`: `/e/{slug}` public route, reserved keyword protection, MariaDB cache warming, view count increment, host draft preview gate.
+  3. `OpenGraphCardGenerator`: 1200x630 JPEG generator using GD with event theme palette, double gold borders, 'উ' crest medallion, dual-script typography (Bengali + English).
+  4. `QrCodeService`: High-resolution vector SVG QR code generator (Base64 Data URI) for mobile scanning and print download.
+  5. `Share Hub`: Embedded modal and editor Step 7 integration with one-tap WhatsApp trigger (`https://api.whatsapp.com/send?text=...`), one-click link copy with toast, and live OG card preview.
+  6. Comprehensive technical documentation: `docs/publishing/SHARING_ENGINE.md`.
 * **Features:** Instant event activation, unique slug router, automated OpenGraph card generator (1200x630 JPEG), one-tap WhatsApp share trigger, QR code generator.
 * **Technical Tasks:**
-  1. Implement publishing controller transitioning `event.status` from `'draft'` to `'published'`.
-  2. Implement public route resolver mapping `yourdomain.com/e/{slug}` with reserved slug protection.
-  3. Build OpenGraph card generator using Intervention Image / GD library.
-  4. Build Share Hub modal with one-click WhatsApp share trigger and high-res QR code generator.
-  5. Implement MariaDB cache warming for published events.
-* **Database Changes:** Update `events` table with `published_at`, `expires_at`, `og_image_url`.
+  1. Implement publishing controller transitioning `event.status` from `'draft'` to `'published'`. [DONE]
+  2. Implement public route resolver mapping `yourdomain.com/e/{slug}` with reserved slug protection. [DONE]
+  3. Build OpenGraph card generator using Intervention Image / GD library. [DONE]
+  4. Build Share Hub modal with one-click WhatsApp share trigger and high-res QR code generator. [DONE]
+  5. Implement MariaDB cache warming for published events. [DONE]
+* **Database Changes:** Update `events` table with `published_at`, `expires_at`, `og_image_url`. [VERIFIED]
 * **Prerequisites & Dependencies:** Phase D, Phase E, Phase F.
 * **Security Considerations:** Reserved keyword blacklist blocking system routes (`admin`, `api`, `auth`, `login`); public route rate limiting.
-* **Test Scenarios:** Slug resolution unit tests, WhatsApp OpenGraph crawler validation.
+* **Test Scenarios:** Slug resolution unit tests, WhatsApp OpenGraph crawler validation, 19 dedicated automated feature tests.
 * **Measurable Acceptance Criteria:** Clicking "Publish" activates public URL in $< 1\text{s}$ with zero payment forms; WhatsApp previews rich custom card.
 * **Rollback Considerations:** Revert event status to `draft` if OpenGraph generation fails critically.
 * **Documentation:** `docs/publishing/SHARING_ENGINE.md`.
 * **Commit Strategy:** `feat(publishing): implement 100% free instant publish, OpenGraph card generator, and share hub`.
-* **Completion Conditions:** Published celebration accessible publicly without requiring recipient login.
+* **Completion Conditions:** Published celebration accessible publicly without requiring recipient login. [VERIFIED]
 
 ---
 

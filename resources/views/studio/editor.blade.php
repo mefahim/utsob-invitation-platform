@@ -20,11 +20,13 @@
                     </a>
                     <div>
                         <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold tracking-wider uppercase text-utsob-garnet/70 hidden sm:inline">{{ __('Creation Studio') }} •</span>
                             <h1 class="text-sm sm:text-base font-display font-bold text-utsob-noir truncate max-w-[200px] sm:max-w-xs" x-text="title || '{{ __('Untitled Celebration') }}'">
                                 {{ $event->title }}
                             </h1>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 uppercase tracking-wider">
-                                {{ __('Draft') }}
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider"
+                                  :class="eventStatus === 'published' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800'">
+                                <span x-text="eventStatus === 'published' ? '{{ __('Published') }}' : '{{ __('Draft') }}'"></span>
                             </span>
                         </div>
                         <div class="flex items-center gap-2 text-[11px] text-stone-500">
@@ -73,6 +75,36 @@
                             class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 border border-stone-300 transition">
                         {{ __('Save Now') }}
                     </button>
+
+                    <!-- Share Hub Trigger when Published -->
+                    <template x-if="eventStatus === 'published'">
+                        <div class="flex items-center gap-2">
+                            <button type="button"
+                                    @click="openShareModal()"
+                                    class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-utsob-garnet text-utsob-gold border border-utsob-gold/40 shadow-sm flex items-center gap-1.5 hover:bg-utsob-garnet-dark transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                                </svg>
+                                <span>{{ __('Share Hub') }}</span>
+                            </button>
+                            <a :href="publicUrl" target="_blank" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl text-xs font-semibold text-utsob-garnet bg-amber-50 hover:bg-amber-100 border border-utsob-gold/40 transition items-center gap-1">
+                                <span>{{ __('Live') }} ↗</span>
+                            </a>
+                        </div>
+                    </template>
+
+                    <!-- Publish Button when Draft -->
+                    <template x-if="eventStatus === 'draft'">
+                        <button type="button"
+                                @click="publishCelebration()"
+                                :disabled="publishing"
+                                class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5 transition disabled:opacity-50">
+                            <template x-if="publishing">
+                                <span class="animate-spin w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full"></span>
+                            </template>
+                            <span>🚀 {{ __('Publish') }}</span>
+                        </button>
+                    </template>
                 </div>
             </div>
         </header>
@@ -580,10 +612,10 @@
                     <div x-show="currentStep === 7" x-cloak class="space-y-6">
                         <div class="border-b border-stone-100 pb-4">
                             <h2 class="text-xl font-display font-bold text-utsob-noir">
-                                {{ __('7. Review & Publication Readiness') }}
+                                {{ __('7. Review & Instant Publication') }}
                             </h2>
                             <p class="text-xs text-stone-500 mt-1 font-serif">
-                                {{ __('Review your celebration details. 100% Free publishing is available in the next phase.') }}
+                                {{ __('Review your celebration details. Publish instantly with 100% free hosting, custom OpenGraph cards, and WhatsApp sharing.') }}
                             </p>
                         </div>
 
@@ -595,7 +627,7 @@
                                 </div>
                                 <div>
                                     <h3 class="font-display font-bold text-utsob-garnet text-lg" x-text="title"></h3>
-                                    <p class="text-xs text-stone-600 font-mono">utsob.me/e/<span x-text="slug" class="font-bold text-stone-900"></span></p>
+                                    <p class="text-xs text-stone-600 font-mono">{{ url('/e') }}/<span x-text="slug" class="font-bold text-stone-900"></span></p>
                                 </div>
                             </div>
 
@@ -609,10 +641,135 @@
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-1">
-                            <div class="font-bold">✦ {{ __('Creation Studio Draft Ready') }}</div>
-                            <p>{{ __('Your invitation draft is auto-saved in MariaDB. In Phase G, you will be able to publish instantly with custom OpenGraph social cards and one-tap WhatsApp invitation distribution.') }}</p>
-                        </div>
+                        <!-- DRAFT MODE: Publish Card -->
+                        <template x-if="eventStatus === 'draft'">
+                            <div class="p-6 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/40 border border-emerald-200 text-xs text-emerald-900 space-y-4">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div>
+                                        <div class="font-bold text-base text-emerald-950 flex items-center gap-1.5">
+                                            <span>✦</span> {{ __('100% Free Instant Publishing') }}
+                                        </div>
+                                        <p class="text-emerald-800/80 mt-1">
+                                            {{ __('Publish your celebration with a single tap. Zero payment forms, zero subscription fees, and no artificial delays.') }}
+                                        </p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold shrink-0">
+                                        {{ __('FREE FOREVER') }}
+                                    </span>
+                                </div>
+
+                                <div class="pt-2 flex flex-col sm:flex-row items-center gap-3">
+                                    <button type="button"
+                                            @click="publishCelebration()"
+                                            :disabled="publishing"
+                                            class="w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50">
+                                        <template x-if="publishing">
+                                            <span class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>
+                                        </template>
+                                        <span>🚀 {{ __('Publish Celebration Now') }}</span>
+                                    </button>
+                                    <button type="button"
+                                            @click="forceSave(true)"
+                                            class="w-full sm:w-auto px-4 py-3 rounded-xl text-xs font-semibold bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 transition">
+                                        {{ __('Save as Draft') }}
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- PUBLISHED MODE: Active Share Hub Panel -->
+                        <template x-if="eventStatus === 'published'">
+                            <div class="p-6 rounded-2xl bg-gradient-to-br from-utsob-cream to-amber-50/60 border border-utsob-gold/40 space-y-5">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+                                            <h3 class="font-display font-bold text-base text-utsob-garnet">
+                                                🎉 {{ __('Celebration is Live & Published!') }}
+                                            </h3>
+                                        </div>
+                                        <p class="text-xs text-stone-600 mt-1">
+                                            {{ __('Your digital celebration microsite is active. Anyone with your link can view details, experience ambient music, and RSVP.') }}
+                                        </p>
+                                    </div>
+                                    <button type="button"
+                                            @click="unpublishCelebration()"
+                                            :disabled="unpublishing"
+                                            class="px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition shrink-0">
+                                        {{ __('Unpublish') }}
+                                    </button>
+                                </div>
+
+                                <!-- Share Actions Bar -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                    <a :href="whatsappUrl" 
+                                       target="_blank" 
+                                       rel="noopener noreferrer"
+                                       class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
+                                        </svg>
+                                        <span>{{ __('One-Tap WhatsApp Share') }}</span>
+                                    </a>
+
+                                    <button type="button"
+                                            @click="copyPublicLink()"
+                                            class="py-3 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                        </svg>
+                                        <span x-text="shareCopied ? '✓ Link Copied to Clipboard!' : '{{ __('Copy Public Link') }}'"></span>
+                                    </button>
+                                </div>
+
+                                <!-- Public URL & Open Live -->
+                                <div class="flex items-center gap-2">
+                                    <input type="text"
+                                           readonly
+                                           :value="publicUrl"
+                                           class="flex-1 px-3.5 py-2 text-xs rounded-xl bg-white border border-stone-200 text-stone-700 font-mono select-all">
+                                    <a :href="publicUrl"
+                                       target="_blank"
+                                       class="px-4 py-2 rounded-xl text-xs font-semibold bg-utsob-garnet hover:bg-utsob-garnet-dark text-utsob-gold border border-utsob-gold/30 shadow-sm transition shrink-0 flex items-center gap-1.5">
+                                        <span>{{ __('Open Page') }}</span>
+                                        <span>↗</span>
+                                    </a>
+                                </div>
+
+                                <!-- QR Code & OpenGraph Preview Card Grid -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-utsob-gold/20">
+                                    <!-- QR Code -->
+                                    <div class="p-3 bg-white rounded-xl border border-stone-200 text-center space-y-2">
+                                        <span class="text-[11px] font-bold text-stone-600 uppercase tracking-wider block">
+                                            {{ __('High-Res QR Code') }}
+                                        </span>
+                                        <template x-if="qrDataUri">
+                                            <img :src="qrDataUri" alt="QR Code" class="w-32 h-32 mx-auto rounded-lg border border-stone-100">
+                                        </template>
+                                        <template x-if="qrDataUri">
+                                            <a :href="qrDataUri" download="invitation-qr.svg" class="inline-block text-[11px] font-semibold text-utsob-garnet hover:underline">
+                                                ⬇ {{ __('Download QR (SVG)') }}
+                                            </a>
+                                        </template>
+                                    </div>
+
+                                    <!-- OpenGraph Social Preview -->
+                                    <div class="p-3 bg-white rounded-xl border border-stone-200 space-y-2">
+                                        <span class="text-[11px] font-bold text-stone-600 uppercase tracking-wider block text-center">
+                                            {{ __('Social Preview Card (1200x630)') }}
+                                        </span>
+                                        <template x-if="ogImageUrl">
+                                            <img :src="ogImageUrl" alt="OpenGraph Card" class="w-full h-32 object-cover rounded-lg border border-stone-200 shadow-sm">
+                                        </template>
+                                        <template x-if="!ogImageUrl">
+                                            <div class="w-full h-32 rounded-lg bg-stone-100 flex items-center justify-center text-[11px] text-stone-400">
+                                                {{ __('OG Card Generated upon Publish') }}
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
                     </div>
 
                     <!-- Stepper Footer Action Buttons -->
@@ -632,11 +789,22 @@
                                     {{ __('Next Step') }} →
                                 </button>
                             </template>
-                            <template x-if="currentStep === 7">
+                            <template x-if="currentStep === 7 && eventStatus === 'draft'">
                                 <button type="button"
-                                        @click="forceSave(true)"
-                                        class="px-6 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition">
-                                    ✓ {{ __('Save Complete Draft') }}
+                                        @click="publishCelebration()"
+                                        :disabled="publishing"
+                                        class="px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg transition flex items-center gap-2">
+                                    <template x-if="publishing">
+                                        <span class="animate-spin w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full"></span>
+                                    </template>
+                                    <span>🚀 {{ __('Publish Celebration') }}</span>
+                                </button>
+                            </template>
+                            <template x-if="currentStep === 7 && eventStatus === 'published'">
+                                <button type="button"
+                                        @click="openShareModal()"
+                                        class="px-6 py-2.5 rounded-xl text-xs font-bold bg-utsob-garnet hover:bg-utsob-garnet-dark text-utsob-gold border border-utsob-gold/40 shadow-md transition flex items-center gap-2">
+                                    <span>💌 {{ __('Share Hub') }}</span>
                                 </button>
                             </template>
                         </div>
@@ -754,6 +922,102 @@
                 </div>
             </div>
         </div>
+
+        <!-- Share Hub Modal (Phase G) -->
+        <div x-show="shareModalOpen" 
+             x-cloak 
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur"
+             @keydown.escape.window="shareModalOpen = false">
+            <div class="w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-utsob-gold/40 p-6 space-y-5"
+                 @click.outside="shareModalOpen = false">
+                
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-full bg-utsob-garnet text-utsob-gold flex items-center justify-center font-bold text-sm">উ</span>
+                        <div>
+                            <h3 class="font-display font-bold text-base text-utsob-noir">
+                                {{ __('Celebration Share Hub') }}
+                            </h3>
+                            <span class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">● {{ __('Live on UTSOB Platform') }}</span>
+                        </div>
+                    </div>
+                    <button type="button" @click="shareModalOpen = false" class="text-stone-400 hover:text-stone-600 font-bold text-sm">✕</button>
+                </div>
+
+                <!-- Event Details Brief -->
+                <div class="text-center space-y-1">
+                    <h4 class="font-display font-bold text-xl text-utsob-garnet" x-text="title"></h4>
+                    <p class="text-xs text-stone-500 font-serif">{{ __('Your celebration is published and accessible worldwide.') }}</p>
+                </div>
+
+                <!-- One-Tap WhatsApp Share Trigger -->
+                <div class="space-y-3">
+                    <a :href="whatsappUrl" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
+                        </svg>
+                        <span>{{ __('One-Tap WhatsApp Share') }}</span>
+                    </a>
+
+                    <!-- Copy Link Input with Toast -->
+                    <div class="flex items-center gap-2">
+                        <input type="text" 
+                               readonly 
+                               :value="publicUrl" 
+                               class="flex-1 px-3 py-2 text-xs rounded-xl bg-stone-50 border border-stone-200 text-stone-700 font-mono select-all">
+                        <button type="button"
+                                @click="copyPublicLink()"
+                                class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white shadow-sm transition">
+                            <span x-text="shareCopied ? '✓ Copied' : '{{ __('Copy') }}'"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QR Code & OpenGraph Card Thumbnail Row -->
+                <div class="grid grid-cols-2 gap-3 pt-2 border-t border-stone-100">
+                    <div class="p-3 bg-stone-50 rounded-xl text-center space-y-1.5">
+                        <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">QR Code</span>
+                        <template x-if="qrDataUri">
+                            <img :src="qrDataUri" alt="QR" class="w-24 h-24 mx-auto rounded border border-stone-200">
+                        </template>
+                        <template x-if="qrDataUri">
+                            <a :href="qrDataUri" download="invitation-qr.svg" class="text-[10px] text-utsob-garnet hover:underline block font-semibold">
+                                ⬇ {{ __('Download') }}
+                            </a>
+                        </template>
+                    </div>
+
+                    <div class="p-3 bg-stone-50 rounded-xl text-center space-y-1.5">
+                        <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">OpenGraph Card</span>
+                        <template x-if="ogImageUrl">
+                            <img :src="ogImageUrl" alt="OG Preview" class="w-full h-24 object-cover rounded border border-stone-200">
+                        </template>
+                        <a :href="publicUrl" target="_blank" class="text-[10px] text-utsob-garnet hover:underline block font-semibold">
+                            ↗ {{ __('Visit Page') }}
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
+                    <button type="button" 
+                            @click="unpublishCelebration()" 
+                            :disabled="unpublishing"
+                            class="text-rose-600 hover:text-rose-800 font-medium">
+                        {{ __('Revert to Draft') }}
+                    </button>
+                    <button type="button" 
+                            @click="shareModalOpen = false" 
+                            class="px-4 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">
+                        {{ __('Done') }}
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Alpine.js Application State & postMessage Orchestration -->
@@ -836,7 +1100,22 @@
                     message: 'Current URL'
                 },
 
+                // Publishing & Share Hub State (Phase G)
+                eventStatus: @json($event->status ?? 'draft'),
+                publishedAt: @json($event->published_at ? $event->published_at->toIso8601String() : null),
+                ogImageUrl: @json($event->og_image_url ?? ''),
+                publicUrl: '{{ url('/e/' . $event->slug) }}',
+                whatsappUrl: '',
+                qrDataUri: '',
+                shareModalOpen: false,
+                publishing: false,
+                unpublishing: false,
+                shareCopied: false,
+
                 async init() {
+                    if (this.eventStatus === 'published') {
+                        this.loadShareData();
+                    }
                     // Fetch ambient audio library
                     try {
                         const res = await fetch('{{ route('api.media.ambient-library') }}');
@@ -1291,6 +1570,101 @@
                         }
                     } catch (err) {
                         this.saveStatus = 'error';
+                    }
+                },
+
+                // Publishing & Share Engine (Phase G)
+                async publishCelebration() {
+                    this.publishing = true;
+                    await this.forceSave();
+                    try {
+                        const res = await fetch(`{{ route('studio.publish', $event->slug) }}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        this.publishing = false;
+                        if (res.ok && data.success) {
+                            this.eventStatus = 'published';
+                            this.publicUrl = data.public_url;
+                            if (data.og_image_url) this.ogImageUrl = data.og_image_url;
+                            await this.loadShareData();
+                            this.shareModalOpen = true;
+                        } else {
+                            alert(data.message || '{{ __('Publishing failed.') }}');
+                        }
+                    } catch (err) {
+                        this.publishing = false;
+                        alert('{{ __('Publishing failed. Please check network connection.') }}');
+                    }
+                },
+
+                async unpublishCelebration() {
+                    if (!confirm('{{ __('Are you sure you want to revert this celebration to draft? Guests will no longer be able to view it.') }}')) {
+                        return;
+                    }
+                    this.unpublishing = true;
+                    try {
+                        const res = await fetch(`{{ route('studio.unpublish', $event->slug) }}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        this.unpublishing = false;
+                        if (res.ok && data.success) {
+                            this.eventStatus = 'draft';
+                            this.shareModalOpen = false;
+                        } else {
+                            alert(data.message || '{{ __('Unpublish failed.') }}');
+                        }
+                    } catch (err) {
+                        this.unpublishing = false;
+                        alert('{{ __('Unpublish failed.') }}');
+                    }
+                },
+
+                async loadShareData() {
+                    try {
+                        const res = await fetch(`{{ route('studio.share-data', $event->slug) }}`);
+                        const data = await res.json();
+                        if (data.success) {
+                            this.publicUrl = data.public_url;
+                            this.whatsappUrl = data.whatsapp_url;
+                            this.qrDataUri = data.qr_data_uri;
+                            if (data.og_image_url) this.ogImageUrl = data.og_image_url;
+                        }
+                    } catch (e) {}
+                },
+
+                openShareModal() {
+                    this.loadShareData();
+                    this.shareModalOpen = true;
+                },
+
+                copyPublicLink() {
+                    const url = this.publicUrl;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url).then(() => {
+                            this.shareCopied = true;
+                            setTimeout(() => { this.shareCopied = false; }, 2500);
+                        });
+                    } else {
+                        const tempInput = document.createElement('input');
+                        tempInput.value = url;
+                        document.body.appendChild(tempInput);
+                        tempInput.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(tempInput);
+                        this.shareCopied = true;
+                        setTimeout(() => { this.shareCopied = false; }, 2500);
                     }
                 }
             };

@@ -6,7 +6,9 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PublicEventController;
 use App\Http\Controllers\Studio\MediaController;
+use App\Http\Controllers\Studio\PublishingController;
 use App\Http\Controllers\Studio\SlugCheckController;
 use App\Http\Controllers\Studio\StudioController;
 use App\Http\Controllers\TemplateCatalogController;
@@ -36,6 +38,9 @@ Route::get('/api/media/ambient-library', [MediaController::class, 'ambientLibrar
 Route::get('/templates', [TemplateCatalogController::class, 'index'])->name('templates.index');
 Route::get('/templates/{category}', [TemplateCatalogController::class, 'index'])->name('templates.category');
 Route::get('/templates/{slug}/preview', [TemplatePreviewController::class, 'show'])->name('templates.preview');
+
+// Public Celebration Microsite Route (/e/{slug})
+Route::get('/e/{slug}', [PublicEventController::class, 'show'])->name('events.public');
 
 Route::view('/account-suspended', 'auth.account-suspended')->name('account.suspended');
 Route::view('/account-rejected', 'auth.account-rejected')->name('account.rejected');
@@ -115,6 +120,11 @@ Route::middleware(['auth', 'account.approved'])->group(function () {
     Route::post('/studio/{event:slug}/media/upload-image', [MediaController::class, 'uploadImage'])->name('studio.media.upload-image');
     Route::post('/studio/{event:slug}/media/upload-audio', [MediaController::class, 'uploadAudio'])->name('studio.media.upload-audio');
     Route::delete('/studio/{event:slug}/media/{mediaAsset}', [MediaController::class, 'destroy'])->name('studio.media.destroy');
+
+    // Celebration Publishing & Sharing Engine
+    Route::post('/studio/{event:slug}/publish', [PublishingController::class, 'publish'])->name('studio.publish');
+    Route::post('/studio/{event:slug}/unpublish', [PublishingController::class, 'unpublish'])->name('studio.unpublish');
+    Route::get('/studio/{event:slug}/share-data', [PublishingController::class, 'shareData'])->name('studio.share-data');
 });
 
 /*

@@ -45,6 +45,24 @@ class SlugService
     ];
 
     /**
+     * Check if a given slug is reserved by the system.
+     */
+    public function isReserved(string $slug): bool
+    {
+        return in_array(Str::lower(trim($slug)), $this->reservedSlugs, true);
+    }
+
+    /**
+     * Get the full array of reserved slugs.
+     *
+     * @return array<string>
+     */
+    public function getReservedSlugs(): array
+    {
+        return $this->reservedSlugs;
+    }
+
+    /**
      * Check if a proposed slug is valid and available.
      *
      * @param string $slug

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'UTSOB') }} — {{ $title ?? 'Celebrate with Elegance' }}</title>
+    <title>{{ config('app.name', 'UTSOB') }} — @yield('title', $title ?? 'Celebrate with Elegance')</title>
 
     <!-- Google Fonts: Dual-Script Typography (Bengali & English) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

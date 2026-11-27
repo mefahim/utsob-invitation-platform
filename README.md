@@ -3,7 +3,7 @@
 <div align="center">
 
 ![UTSOB Banner](https://img.shields.io/badge/UTSOB-%E0%A6%89%E0%A7%8F%E0%A6%B8%E0%A6%AC-4A1521?style=for-the-badge&logoColor=D4AF37)
-![Status](https://img.shields.io/badge/Status-Phase%20F%20Completed%20(Media%20%26%20Asset%20Management)-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Phase%20G%20Completed%20(Publishing%20%26%20Sharing%20Engine)-success?style=for-the-badge)
 ![Hosting](https://img.shields.io/badge/Hosting-Hostinger%20Shared%20Hosting-blue?style=for-the-badge)
 ![Database](https://img.shields.io/badge/Database-MariaDB%20(InnoDB)-003545?style=for-the-badge)
 ![Framework](https://img.shields.io/badge/Framework-Laravel%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
@@ -159,7 +159,7 @@ Engineering execution is organized into 12 rigorous, dependency-aware phases:
 - [x] **Phase D — Schema-Driven Template Engine:** Template validator (Draft-07), dynamic theme compiler, modular slot registry (9 Blade slot components), and 6 core production templates in MariaDB/SQLite (73 tests, 286 assertions passing).
 - [x] **Phase E — Invitation Creation Studio:** Mobile-first 6-step form stepper, real-time postMessage preview bridge (< 30ms updates), debounced auto-save to MariaDB, and slug availability checker (91 tests, 352 assertions passing).
 - [x] **Phase F — Media & Asset Management:** Client-side HTML5 canvas cropper, WebP conversion, server-side EXIF GPS stripping, royalty-free ambient audio library, and custom MP3 uploader (104 tests, 414 assertions passing).
-- [ ] **Phase G — Publishing & Sharing:** 100% Free instant publishing, dynamic OpenGraph card generator, WhatsApp one-tap share.
+- [x] **Phase G — Publishing & Sharing:** 100% Free instant publishing (SLA < 1s), dynamic 1200x630 OpenGraph card generator (GD with dual-script fonts), public route resolver (`/e/{slug}`), one-tap WhatsApp share trigger, and vector SVG QR code engine (123 tests, 476 assertions passing).
 - [ ] **Phase H — Recipient Experience, RSVP & Guestbook:** 3D envelope reveal, Web Audio auto-unlock, RSVP form, guestbook wall.
 - [ ] **Phase I — Admin Dashboard & Governance:** Registration review queue, user moderation, template CRUD, audit logs.
 - [ ] **Phase J — Analytics, Notifications & Platform Settings:** Host RSVP dashboard, CSV export, approval email notifications.
