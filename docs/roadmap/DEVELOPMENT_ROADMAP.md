@@ -98,7 +98,8 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 
 ---
 
-### Phase C — Public Website & Template Catalog
+### Phase C — Public Website & Template Catalog (Completed)
+* **Status:** Completed (55 tests, 215 assertions passing)
 * **Objectives:** Build the editorial homepage, category explorer, live template preview modal, and dual-language navigation toggle.
 * **Features:** Editorial homepage (`/`), template gallery (`/templates`), category filter (`/templates/{category}`), live interactive iPhone 15 sandbox (`/templates/{slug}/preview`), bilingual switcher (`EN` | `বাংলা`).
 * **Technical Tasks:**

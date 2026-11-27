@@ -53,5 +53,11 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => null,
             ]
         );
+
+        // 4. Seed Celebration Categories & Core Templates
+        $this->call([
+            CategorySeeder::class,
+            TemplateSeeder::class,
+        ]);
     }
 }

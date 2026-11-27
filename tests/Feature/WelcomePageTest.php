@@ -19,7 +19,7 @@ class WelcomePageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('UTSOB');
         $response->assertSee('উৎসব');
-        $response->assertSee('Phase A Foundation');
-        $response->assertSee('100% Free Platform');
+        $response->assertSee('100% Free');
+        $response->assertSee('Explore Templates');
     }
 }

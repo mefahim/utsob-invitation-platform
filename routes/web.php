@@ -5,16 +5,30 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\TemplateCatalogController;
+use App\Http\Controllers\TemplatePreviewController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Public Routes
+| Public Routes & Discovery
 |--------------------------------------------------------------------------
 */
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Language switcher
+Route::get('/lang/{locale}', function (string $locale) {
+    if (in_array($locale, ['en', 'bn'], true)) {
+        session(['locale' => $locale]);
+    }
+    return back();
+})->name('lang.switch');
+
+// Template Discovery & Preview
+Route::get('/templates', [TemplateCatalogController::class, 'index'])->name('templates.index');
+Route::get('/templates/{category}', [TemplateCatalogController::class, 'index'])->name('templates.category');
+Route::get('/templates/{slug}/preview', [TemplatePreviewController::class, 'show'])->name('templates.preview');
 
 Route::view('/account-suspended', 'auth.account-suspended')->name('account.suspended');
 Route::view('/account-rejected', 'auth.account-rejected')->name('account.rejected');

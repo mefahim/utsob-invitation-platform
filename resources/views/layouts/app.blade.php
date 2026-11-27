@@ -33,7 +33,23 @@
                 </div>
             </a>
 
-            <nav class="flex items-center gap-3 sm:gap-6">
+            <nav class="flex items-center gap-3 sm:gap-5">
+                <a href="{{ route('templates.index') }}" class="text-xs sm:text-sm font-medium text-utsob-noir/80 hover:text-utsob-garnet transition-colors">
+                    {{ __('Templates') }}
+                </a>
+
+                <!-- Language Toggle Switcher -->
+                <div class="inline-flex items-center rounded-full bg-utsob-gold/20 p-0.5 border border-utsob-gold/40 text-[11px] font-semibold shadow-inner">
+                    <a href="{{ route('lang.switch', 'en') }}"
+                       class="px-2 py-0.5 rounded-full transition {{ app()->getLocale() === 'en' ? 'bg-utsob-garnet text-utsob-gold shadow-sm' : 'text-utsob-noir/70 hover:text-utsob-garnet' }}">
+                        EN
+                    </a>
+                    <a href="{{ route('lang.switch', 'bn') }}"
+                       class="px-2 py-0.5 rounded-full transition {{ app()->getLocale() === 'bn' ? 'bg-utsob-garnet text-utsob-gold shadow-sm' : 'text-utsob-noir/70 hover:text-utsob-garnet' }}">
+                        বাংলা
+                    </a>
+                </div>
+
                 @auth
                     @if(auth()->user()->isAdmin())
                         <a href="{{ route('admin.registrations.index') }}" class="text-xs sm:text-sm font-medium text-utsob-garnet hover:text-utsob-garnet-dark font-semibold">
