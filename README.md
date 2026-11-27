@@ -3,7 +3,7 @@
 <div align="center">
 
 ![UTSOB Banner](https://img.shields.io/badge/UTSOB-%E0%A6%89%E0%A7%8F%E0%A6%B8%E0%A6%AC-4A1521?style=for-the-badge&logoColor=D4AF37)
-![Status](https://img.shields.io/badge/Status-Revision%2001.1%20Validation%20--%20Awaiting%20Owner%20Approval-orange?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Revision%2001.2%20Complete%20--%20Awaiting%20Owner%20Approval-orange?style=for-the-badge)
 ![Hosting](https://img.shields.io/badge/Hosting-Hostinger%20Shared%20Hosting-blue?style=for-the-badge)
 ![Database](https://img.shields.io/badge/Database-MariaDB%20(InnoDB)-003545?style=for-the-badge)
 ![Framework](https://img.shields.io/badge/Framework-Laravel%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
@@ -48,8 +48,9 @@ The complete, evidence-based product and engineering blueprint is comprehensivel
 
 ```
 docs/
-├── REVISION_01_1_PRE_IMPLEMENTATION_VALIDATION.md # Authoritative engineering audit & pre-implementation validation
-├── REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md     # Master revision record & 6 ADRs (Superseded by 01.1)
+├── REVISION_01_2_EXECUTION_READINESS_PATCH.md     # Authoritative consistency audit & readiness patch (Revision 01.2)
+├── REVISION_01_1_PRE_IMPLEMENTATION_VALIDATION.md # Architecture validation (Superseded by 01.2)
+├── REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md     # Master revision record & 6 ADRs (Superseded)
 ├── FINAL_RESEARCH_REPORT.md                       # Comprehensive synthesis & audit report
 │
 ├── research/
@@ -75,8 +76,9 @@ docs/
 ```
 
 ### Direct Document Links:
-* **[Revision 01.1 Pre-Implementation Validation](docs/REVISION_01_1_PRE_IMPLEMENTATION_VALIDATION.md)** — Authoritative engineering audit addressing all 10 pre-implementation corrections, official package references, Hostinger facts vs. assumptions, and security gates.
-* **[Revision 01 Record & ADRs](docs/REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md)** — Architectural change record and ADRs (superseded by Revision 01.1).
+* **[Revision 01.2 Consistency Audit & Readiness Patch](docs/REVISION_01_2_EXECUTION_READINESS_PATCH.md)** — Authoritative consistency audit resolving queue syntax, database session mechanics, role standardization, E.164 RSVP normalization, supplementary security controls, and Phase A readiness gates.
+* **[Revision 01.1 Pre-Implementation Validation](docs/REVISION_01_1_PRE_IMPLEMENTATION_VALIDATION.md)** — Engineering audit record (superseded by Revision 01.2).
+* **[Revision 01 Record & ADRs](docs/REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md)** — Initial architectural change record (superseded).
 * **[Final Synthesis & Audit Report](docs/FINAL_RESEARCH_REPORT.md)** — Executive summary, cross-document audit, risk mitigation matrix, and transition steps.
 * **[Database Architecture & MariaDB Specification](docs/architecture/DATABASE_ARCHITECTURE.md)** — Comprehensive MariaDB DDL, InnoDB schema, role/approval separation, foreign key deletion rules, and JSON handling.
 * **[Hostinger Deployment & Operations Manual](docs/architecture/HOSTINGER_DEPLOYMENT.md)** — hPanel guide, directory separation (`public_html`), cron queue worker, and environment verification.
@@ -101,7 +103,7 @@ UTSOB employs a high-performance **Hybrid Web Architecture** specifically tailor
 │                        UTSOB SYSTEM ARCHITECTURE                       │
 ├────────────────────────────────────────────────────────────────────────┤
 │ Frontend Layer:     Blade Components + Livewire 3 + Alpine.js v3       │
-│ Styling Engine:     Tailwind CSS v3 (Compiled CSS Custom Properties)   │
+│ Styling Engine:     Tailwind CSS v3.4.17 (PostCSS + Vite Engine)       │
 │ Backend Core:       PHP 8.3+ with Latest Laravel 13                    │
 │ Database:           MariaDB 10.5+ (InnoDB Storage Engine)              │
 │ Caching & Sessions: Laravel Native Database / File Drivers             │

@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — *The Free Digital Celebration & Invitation Studio*  
 **Document:** `docs/product/PRODUCT_VISION.md`  
-**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
+**Status:** Revision 01.2 Complete — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Senior Product Strategist & Product Discovery Lead  
 
@@ -163,7 +163,7 @@ Because UTSOB is offered completely free of charge, its operational sustainabili
 <div align="center">
 
 ### Current Milestone Status:
-**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+**Revision 01.2 Complete — Awaiting Owner Approval**
 
 *(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 

@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/architecture/HOSTINGER_DEPLOYMENT.md`  
-**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
+**Status:** Revision 01.2 Complete — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Principal Systems Architect & Hostinger Infrastructure Specialist  
 
@@ -129,19 +129,27 @@ Schedule::command('queue:work database --stop-when-empty --max-time=50 --memory=
 ```
 
 ### Queue Operational Details:
-1. **`--stop-when-empty`:** Worker drains pending jobs and immediately terminates once the queue is empty, releasing server memory.
-2. **`--max-time=50`:** Exits after 50 seconds to prevent overlapping with the next cron invocation at 60 seconds.
-3. **`--withoutOverlapping(10)`:** Atomic lock in the `cache` table prevents concurrent workers from spawning.
-4. **Timeout & Retries (`--timeout=30 --tries=3`):**
+1. **Artisan CLI Worker Syntax:** `php artisan queue:work database --stop-when-empty --max-time=50 --memory=128 --tries=3 --timeout=30`.
+2. **`--stop-when-empty`:** Worker drains pending jobs and immediately terminates once the queue is empty, releasing server memory.
+3. **`--max-time=50`:** Exits after 50 seconds to prevent overlapping with the next cron invocation at 60 seconds.
+4. **Scheduler Mutex Method `->withoutOverlapping(10)`:** Fluent method on Laravel's Scheduler (`Illuminate\Console\Scheduling\Event`), NOT an Artisan CLI option. Laravel acquires an atomic mutex lock in the `cache` table (key `framework/schedule-*`). If a previous worker is still completing a job, a second worker is not spawned. The parameter `10` sets lock expiration to 10 minutes to prevent permanent deadlocks if a worker process is terminated abruptly.
+5. **Timeout & Retries (`--timeout=30 --tries=3`):**
    * If a job exceeds 30 seconds, it is terminated.
    * Retries specify exponential backoff: `public $backoff = [15, 60, 300];` (retry after 15s, 1m, 5m).
-5. **Failure & Dead-Letter Handling:**
+6. **Failure & Dead-Letter Handling:**
    * After 3 failed attempts, the job is moved to `failed_jobs`.
    * An alert notification is dispatched to administrators.
    * Admin Dashboard provides an interface to view stack traces and trigger retry or flush.
-6. **Synchronous Fast Path (`QUEUE_CONNECTION=sync`):**
+7. **Synchronous Fast Path (`QUEUE_CONNECTION=sync`):**
    * Critical user-facing actions (RSVP submissions, guestbook entries) execute synchronously inside lightweight transactions ($< 35\text{ms}$).
    * Heavy operations (OpenGraph 1200x630 card composition, transactional email dispatches) are pushed to the database queue.
+
+### Practical Shared Hosting Queue Test Plan:
+1. **Empty Queue Drain Test:** Run `php artisan queue:work database --stop-when-empty`. Verify exit code 0 within $< 1\text{s}$.
+2. **Single Job Dispatch Test:** Dispatch `TestJob::dispatch()`. Run worker. Confirm job executes and row is deleted from `jobs`.
+3. **Retry & Backoff Test:** Dispatch failing job (`throw new Exception()`). Verify 3 retries occur and row moves to `failed_jobs` with stack trace.
+4. **Scheduler Mutex Test:** Dispatch a job that sleeps 20s. Run `php artisan schedule:run` twice within the same minute. Verify via process list (`ps aux`) that only one worker process runs.
+5. **Lock Expiration Test:** Simulate worker crash. Verify lock in `cache` table clears on clean exit or after 10 minutes.
 
 ---
 
@@ -203,6 +211,9 @@ CACHE_STORE=database
 SESSION_DRIVER=database
 SESSION_LIFETIME=120
 QUEUE_CONNECTION=sync
+# Note: SESSION_DRIVER=database ensures that when an account is suspended,
+# deleting rows from the sessions table immediately purges the session.
+# The user's next HTTP request observes this as an unauthenticated state and redirects to /login.
 
 # Local Storage Driver
 FILESYSTEM_DISK=public
@@ -223,7 +234,7 @@ MAIL_FROM_NAME="UTSOB"
 <div align="center">
 
 ### Current Milestone Status:
-**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+**Revision 01.2 Complete — Awaiting Owner Approval**
 
 *(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 

@@ -2,7 +2,7 @@
 
 **Project:** UTSOB (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/REVISION_01_1_PRE_IMPLEMENTATION_VALIDATION.md`  
-**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
+**Status:** Superseded by Revision 01.2 — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Principal Software Architect, Laravel Technical Lead & Database Architect  
 
@@ -39,7 +39,7 @@ Compatibility must not be assumed; it is grounded in official package specificat
 | **`php`** | `8.3.x` / `8.4.x` | Hostinger CLI & FPM | Hostinger hPanel PHP Selector | [Hostinger PHP Configuration](https://www.hostinger.com/support) | **Verified Available** |
 | **`livewire/livewire`** | `^3.5` | `^8.1 \| ^8.2 \| ^8.3 \| ^8.4` | `illuminate/support: ^10.0\|^11.0\|^12.0\|^13.0` | [Packagist: livewire/livewire](https://packagist.org/packages/livewire/livewire) | **Verified Compatible** |
 | **`alpinejs`** | `^3.14` | Client-Side JS | Bundled natively inside Livewire 3 / npm | [Alpine.js Official Docs](https://alpinejs.dev/) | **Verified Compatible** |
-| **`tailwindcss`** | `^3.4` / `^4.0` | Node.js (Build-time) | Vite plugin `@tailwindcss/vite` or PostCSS | [Tailwind CSS Documentation](https://tailwindcss.com/) | **Verified Compatible** |
+| **`tailwindcss`** | `^3.4.17` | Node.js (Build-time) | Tailwind CSS v3 PostCSS on Vite | [Tailwind CSS Documentation](https://tailwindcss.com/) | **Verified Compatible** |
 | **`intervention/image`**| `^3.7` | `^8.1 \| ^8.2 \| ^8.3` | Ext-GD or Ext-Imagick | [Intervention Image v3 Docs](https://image.intervention.io/v3) | **Verified Compatible** |
 | **`pestphp/pest`** | `^3.0` | `^8.2 \| ^8.3` | `phpunit/phpunit: ^11.0` | [Pest PHP Documentation](https://pestphp.com/) | **Verified Compatible** |
 | **`mariadb`** | `10.5+` | Hostinger RDBMS | PDO MySQL Driver | [Hostinger MariaDB Guide 1583226](https://www.hostinger.com/support/1583226) | **Verified Supported** |
@@ -101,7 +101,7 @@ Schedule::command('queue:work database --stop-when-empty --max-time=50 --memory=
 ### Detailed Queue Operational Mechanics:
 1. **`--stop-when-empty`:** The worker continuously drains the `jobs` table. Once all pending jobs are processed, it immediately terminates gracefully, releasing server memory.
 2. **`--max-time=50`:** If a large backlog exists, the worker exits after 50 seconds, ensuring zero overlap with the next cron invocation at 60 seconds.
-3. **`--withoutOverlapping(10)`:** Laravel acquires an atomic mutex lock in the `cache` table. If a previous worker is still completing a job, a second worker is not spawned.
+3. **Scheduler Mutex Method `->withoutOverlapping(10)`:** Fluent method on Laravel Scheduler (NOT an Artisan CLI flag). Laravel acquires an atomic mutex lock in the `cache` table. If a previous worker is still completing a job, a second worker is not spawned. Expiration is set to 10 minutes.
 4. **Timeout & Retries (`--timeout=30 --tries=3`):**
    * If a job exceeds 30 seconds (e.g. hanging image processing), it is killed.
    * Jobs specify an exponential retry backoff:
@@ -165,7 +165,7 @@ To eliminate ambiguity, account suspension and invitation suspension are treated
   * Data Preservation: No data is deleted. If the admin lifts the suspension (`approval_status = 'approved'`), the admin is prompted whether to restore associated invitations.
 * **Individual Event Suspension:**
   * If a single celebration is flagged for copyright or inappropriate content, the admin suspends ONLY that event (`events.status = 'suspended'`).
-  * The creator’s account remains `approved_user`, their other celebrations remain live, and the affected celebration displays an administrative note in their dashboard explaining the suspension.
+  * The creator’s account remains `approval_status = 'approved'`, their other celebrations remain live, and the affected celebration displays an administrative note in their dashboard explaining the suspension.
 * **Account Deletion:**
   * Uses Laravel `SoftDeletes`.
   * Foreign key constraint is `ON DELETE RESTRICT`. Events are archived (`status = 'archived'`). Public URLs return HTTP `410 Gone`.
@@ -280,7 +280,7 @@ Before any coding begins in Phase A, the following environment verifications mus
 <div align="center">
 
 ### Current Milestone Status:
-**Revision 01.1 — Awaiting Owner Approval**
+**Superseded by Revision 01.2 — Awaiting Owner Approval**
 
 *(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 

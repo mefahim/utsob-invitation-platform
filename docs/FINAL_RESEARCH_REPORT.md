@@ -2,7 +2,7 @@
 
 **Project:** Original Digital Invitation & Greeting Platform  
 **Document:** `docs/FINAL_RESEARCH_REPORT.md`  
-**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
+**Status:** Revision 01.2 Complete — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Senior Product Researcher, Technical Architect & Lead Strategist  
 
@@ -29,12 +29,13 @@ All commercial monetization models, paid subscriptions, paid event passes, virtu
 
 ## 2. Research Deliverables Master Ledger
 
-The complete architecture spans fourteen comprehensive documents stored within the repository:
+The complete architecture spans fifteen comprehensive documents stored within the repository:
 
 ```
 docs/
-├── REVISION_01_1_PRE_IMPLEMENTATION_VALIDATION.md # Authoritative engineering audit & pre-implementation validation
-├── REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md     # Master revision record & 6 ADRs (Superseded by 01.1)
+├── REVISION_01_2_EXECUTION_READINESS_PATCH.md     # Authoritative consistency audit & readiness patch (Revision 01.2)
+├── REVISION_01_1_PRE_IMPLEMENTATION_VALIDATION.md # Architecture validation (Superseded by 01.2)
+├── REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md     # Master revision record & 6 ADRs (Superseded)
 ├── FINAL_RESEARCH_REPORT.md                       # Comprehensive synthesis & audit report
 │
 ├── research/
@@ -67,15 +68,15 @@ docs/
 * **100% Free Platform:** UTSOB operates as a community gift platform for life’s most cherished celebrations. No commercial paywalls, no paid passes, no payment gateway fees.
 * **Admin Approval Gate:** Protects the platform from spam, phishing, and server resource abuse.
   * State Machine: `pending` $\rightarrow$ `approved` (or `rejected` / `suspended`).
-  * Role Boundaries: `superadmin`, `admin`, `creator` (approved host), `pending_user`.
+  * Role Boundaries: `superadmin`, `admin`, `creator` (with `approval_status`: `pending`, `approved`, `rejected`, `suspended`).
   * Pending users view a reassuring status screen (`/approval-pending`) while awaiting review.
-  * Suspended accounts cascade suspension to all owned events and immediately invalidate all active sessions.
+  * Suspended accounts cascade suspension to all owned events and immediately invalidate active sessions via database deletion, observable on the user's next HTTP request.
 
 ### B. Database & Infrastructure Architecture
 * **MariaDB with InnoDB Engine:** Configured on Hostinger shared servers, verified via `SELECT VERSION();`.
 * **JSON Columns Compatibility:** Utilizes MariaDB’s native JSON alias (`LONGTEXT` with `JSON_VALID()` check constraints) and MariaDB 10.5+ JSON functions.
 * **Directory Separation:** `/laravel_app/` resides outside the web root; only `public_html/` is exposed over HTTP, completely preventing `.env` or source code leakage.
-* **Zero Daemon Dependencies:** Replaces Redis and Supervisor with native MariaDB database cache, database sessions, and Hostinger Cron scheduling (`* * * * *`). Database queue worker executed via `queue:work database --stop-when-empty --max-time=50 --withoutOverlapping(10)` with `--timeout=30 --tries=3`.
+* **Zero Daemon Dependencies:** Replaces Redis and Supervisor with native MariaDB database cache, database sessions, and Hostinger Cron scheduling (`* * * * *`). Database queue worker runs via `php artisan queue:work database --stop-when-empty --max-time=50 --memory=128 --tries=3 --timeout=30` scheduled with `->withoutOverlapping(10)` scheduler mutex.
 
 ### C. UX/UI & Template Engine
 * **Modern Editorial Craft:** Editorial book craft aesthetics with curated Bengali/English typography (Noto Serif Bengali, Playfair Display, Hind Siliguri, Plus Jakarta Sans).
@@ -89,16 +90,16 @@ docs/
 
 | Audit Check | Status | Verification & Resolution Notes |
 | :--- | :---: | :--- |
-| **1. Official Dependency Compatibility Matrix** | **Verified** | Laravel 13 requires PHP 8.3–8.5, MariaDB 10.3+. Livewire 3 supports Laravel 10–13. Alpine.js v3 is bundled. Tailwind CSS compiles via Vite. |
+| **1. Official Dependency Compatibility Matrix** | **Verified** | Laravel 13 requires PHP 8.3–8.5, MariaDB 10.3+. Livewire 3 supports Laravel 10–13. Alpine.js v3 is bundled. Tailwind CSS frozen to v3.4.17 with PostCSS on Vite. |
 | **2. Hostinger Facts vs. Assumptions Separation** | **Verified** | Standard facts separated from environment-specific assumptions with step-by-step hPanel verification commands. |
-| **3. Database Queue Execution Safety** | **Verified** | `--stop-when-empty --max-time=50` with `--timeout=30 --tries=3` and `withoutOverlapping(10)` mutex lock. Zero runaway background processes. |
-| **4. Account & Event Suspension Distinction** | **Verified** | Account suspension cascades to all events and purges sessions. Event suspension isolates single event without impacting creator account. |
-| **5. Multi-Layer Security Architecture** | **Verified** | Honeypot + 3s timer on public forms, signed email verification (`MustVerifyEmail`), admin TOTP MFA, CSV injection escaping (CWE-1236), magic byte validation. |
+| **3. Database Queue Execution Safety** | **Verified** | CLI command `queue:work database --stop-when-empty --max-time=50` with `--timeout=30 --tries=3`. Scheduler method `->withoutOverlapping(10)` handles mutex locking. |
+| **4. Account & Event Suspension Distinction** | **Verified** | Account suspension cascades to all events and purges database sessions (observable on user's next request). Event suspension isolates single event. |
+| **5. Multi-Layer Security Architecture** | **Verified** | Honeypot + 3s timer as supplementary controls, endpoint rate limits, Turnstile CAPTCHA escalation, signed email verification, admin TOTP MFA, CSV injection escaping (CWE-1236). |
 | **6. Realistic Image Pipeline Budgets** | **Verified** | Formats: WebP primary (AVIF conditional). Realistic budgets: 300KB–800KB (Hero), 150KB–400KB (Gallery), 50KB–150KB (Avatar). |
-| **7. Database Schema & Data Integrity** | **Verified** | `role` vs `approval_status` cleanly separated. Foreign key cascade/restrict rules explicit. RSVP deduplication on `(event_id, guest_phone)`. |
-| **8. Development Roadmap Phase Gates** | **Verified** | Phases A through L detailed with prerequisites, measurable acceptance criteria, rollback plans, and exit criteria. |
+| **7. Database Schema & Data Integrity** | **Verified** | `role` vs `approval_status` cleanly separated. Foreign key cascade/restrict rules explicit. RSVP deduplication on E.164 normalized phone / email with transaction locking. |
+| **8. Development Roadmap Phase Gates** | **Verified** | Phases A through L detailed with prerequisites, environment verification steps, exact deliverables, test suites, rollback plans, and clear exit gates. |
 | **9. Intellectual Property Independence** | **Verified** | Original branding, original schemas, original layouts, and standard web technologies. |
-| **10. Status String Governance** | **Verified** | All documents strictly labeled as `Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval`. Zero self-granted approvals. |
+| **10. Status String Governance** | **Verified** | All documents strictly labeled as `Revision 01.2 Complete — Awaiting Owner Approval`. Zero self-granted approvals. |
 
 ---
 
@@ -159,5 +160,5 @@ The comprehensive architecture validation is **100% complete and fully audited**
 
 ---
 
-*Revision 01.1 concludes successfully. UTSOB is ready for owner review.*  
-**Awaiting Owner Approval**
+*Revision 01.2 concludes successfully. UTSOB is ready for owner review.*  
+**Revision 01.2 Complete — Awaiting Owner Approval**

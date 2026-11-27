@@ -2,7 +2,7 @@
 
 **Project:** UTSOB (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md`  
-**Status:** Superseded by Revision 01.1 — Awaiting Owner Approval  
+**Status:** Superseded by Revision 01.2 — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Revision Authority:** Principal Software Architect, Laravel Technical Lead & Database Architect  
 
@@ -102,8 +102,8 @@ This document establishes the authoritative record of architectural changes, sup
 * **Decision:** Implement a deterministic 4-state account lifecycle (`pending`, `approved`, `rejected`, `suspended`) backed by a native Laravel Role & Permission authorization policy:
   * `superadmin`: Complete governance (user approval/rejection/suspension, template management, platform configuration, audit inspection).
   * `admin`: Operational moderation (user approval/rejection, event suspension).
-  * `approved_user`: Authenticated creator with full access to the Creation Studio, templates, media uploads, and published invitation management.
-  * `pending_user`: Registered visitor restricted to the Account Pending screen (`/approval-pending`).
+  * `creator` *(Legacy descriptive term: `approved_user`)*: Authenticated creator with `approval_status = 'approved'` who has full access to the Creation Studio, templates, media uploads, and published invitation management.
+  * `creator` *(Legacy descriptive term: `pending_user`)*: Registered visitor with `approval_status = 'pending'`, restricted to the Account Pending screen (`/approval-pending`).
 * **Consequences:**
   * Authorization is enforced at the route middleware level (`EnsureAccountApproved`, `EnsureAdmin`, `EnsureSuperAdmin`) and model policy level (`EventPolicy`).
   * Users can never self-modify their `approval_status`. All status changes generate immutable records in `audit_logs`.
@@ -132,4 +132,4 @@ The following components and specifications are **permanently removed** from the
 
 ---
 
-*This revision record serves as the authoritative baseline for all subsequent architecture and roadmap documents.*
+*This revision record is superseded by Revision 01.2. Status: Superseded by Revision 01.2 — Awaiting Owner Approval.*

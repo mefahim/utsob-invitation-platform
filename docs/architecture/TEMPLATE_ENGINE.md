@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/architecture/TEMPLATE_ENGINE.md`  
-**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
+**Status:** Revision 01.2 Complete — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Principal Technical Architect & Core Systems Engineer  
 
@@ -257,7 +257,7 @@ To guarantee that published events never break when design improvements are roll
 <div align="center">
 
 ### Current Milestone Status:
-**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+**Revision 01.2 Complete — Awaiting Owner Approval**
 
 *(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 

@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/architecture/DATABASE_ARCHITECTURE.md`  
-**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
+**Status:** Revision 01.2 Complete — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Lead Database Architect & Laravel Technical Specialist  
 
@@ -149,6 +149,8 @@ erDiagram
         string guest_name
         string guest_phone
         string guest_email
+        string normalized_phone
+        string normalized_email
         string attendance_status "attending | declined"
         integer total_headcount
         json sub_events_selected
@@ -211,10 +213,41 @@ To eliminate state ambiguity:
 6. `media_assets.event_id` $\rightarrow$ `ON DELETE SET NULL`: Media records persist for disk audit even if event record is removed.
 7. `audit_logs.user_id` $\rightarrow$ `ON DELETE SET NULL`: Audit trails are immutable and remain permanently even if user accounts are soft-deleted.
 
-### 3.3 RSVP Deduplication & Headcount Protection
-* Deduplication key: `(event_id, guest_phone)` or `(event_id, guest_email)`.
-* When a guest submits an RSVP with an existing phone number for that celebration, the system prompts: *"We found an existing RSVP for this phone number. Would you like to update your response?"*
-* Confirming updates the existing `rsvps` record rather than creating a duplicate row that would distort the host's catering and seating numbers.
+### 3.3 RSVP Deduplication, Contact Normalization & Headcount Protection
+
+#### A. Phone Normalization Rules (E.164 Standard)
+To eliminate duplicate records caused by varied local dialing formats (`01711234567`, `+8801711234567`, `01711-234567`):
+* Non-digit characters (spaces, dashes, parentheses) are stripped.
+* Bangladesh standard: Leading `01` converted to `+8801`.
+* International format: Leading `00` converted to `+`. Validated with international country calling codes.
+* Normalized value stored in `normalized_phone VARCHAR(20) NULL`.
+
+#### B. Contact Requirement & Nullable Rules
+* At least one valid contact method is mandatory: **Phone OR Email** (`Rule::requiredIf(empty($request->guest_email))` for phone, and vice-versa).
+* If only phone is provided: `guest_email` and `normalized_email` remain `NULL`.
+* If only email is provided: `guest_phone` and `normalized_phone` remain `NULL`.
+* If both are provided: Both are normalized and stored.
+
+#### C. Duplicate RSVP Update Behavior
+* RSVP submission executes inside a database transaction with row-level locking:
+  ```php
+  $existing = Rsvp::where('event_id', $event->id)
+      ->where(function ($query) use ($normalizedPhone, $normalizedEmail) {
+          if ($normalizedPhone) $query->where('normalized_phone', $normalizedPhone);
+          if ($normalizedEmail) $query->orWhere('normalized_email', $normalizedEmail);
+      })
+      ->lockForUpdate()
+      ->first();
+  ```
+* **If match is found:** The existing record is **updated** with latest attendance status, headcount, selected sub-events, dietary notes, and guest wish. `updated_at` is updated. A confirmation notice alerts the guest: *"Your RSVP has been updated! Attending: Yes (2 guests)"*.
+* **If no match is found:** A new row is inserted.
+* This prevents duplicate rows from inflating the host's catering headcount.
+
+#### D. Supporting Database Indexes:
+```sql
+CREATE INDEX idx_rsvps_event_phone ON rsvps (event_id, normalized_phone);
+CREATE INDEX idx_rsvps_event_email ON rsvps (event_id, normalized_email);
+```
 
 ### 3.4 Public Slug Reservation Blacklist
 The `events.slug` column is protected by a strict system blacklist:
@@ -231,6 +264,24 @@ Any text field beginning with `=`, `+`, `-`, `@`, `\t`, or `\r` is sanitized by 
 
 ### 3.7 Notification Delivery Failure Handling
 Email notifications wrap inside `try/catch` blocks or run via the database queue. If Hostinger SMTP encounters transient connection timeouts, the error is recorded in `failed_jobs` without aborting the user's registration or RSVP submission transaction.
+
+### 3.8 Database Sessions Table & Suspension Invalidation Mechanics
+To support `SESSION_DRIVER=database` in production:
+* **Sessions Table Schema:**
+  ```sql
+  CREATE TABLE sessions (
+      id VARCHAR(255) PRIMARY KEY,
+      user_id BIGINT UNSIGNED NULL,
+      ip_address VARCHAR(45) NULL,
+      user_agent TEXT NULL,
+      payload LONGTEXT NOT NULL,
+      last_activity INT NOT NULL,
+      INDEX idx_sessions_user_id (user_id),
+      INDEX idx_sessions_last_activity (last_activity)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  ```
+* **Invalidation Mechanics:** When an admin suspends a user, executing `DB::table('sessions')->where('user_id', $user->id)->delete()` deletes all active session rows.
+* **Observable State:** The user's next incoming HTTP request bearing the `laravel_session` cookie fails to match any row in the `sessions` table. The `StartSession` middleware initializes a fresh unauthenticated session, redirecting the user to `/login` with an informational error alert.
 
 ---
 
@@ -255,7 +306,7 @@ QUEUE_CONNECTION=sync
 <div align="center">
 
 ### Current Milestone Status:
-**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+**Revision 01.2 Complete — Awaiting Owner Approval**
 
 *(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 

@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/product/FEATURE_SPECIFICATION.md`  
-**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
+**Status:** Revision 01.2 Complete — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Lead Product Architect & Senior Systems Analyst  
 
@@ -86,10 +86,11 @@
   * `name`: 2–120 characters.
   * `email`: Valid email format, unique in `users` table.
   * `password`: Minimum 8 characters.
-  * `hp_account_val`: Must be empty.
-* **Business Logic:** Creates record in `users`. Dispatches signed verification email via Hostinger SMTP. Dispatches notification to administrators. Logs action in append-only `audit_logs`.
+  * `hp_account_val`: Must be empty (supplementary honeypot control).
+  * Submission timing: Form submit timestamp $\ge 3.0\text{s}$ after render (supplementary timer control).
+* **Business Logic:** Creates record in `users`. Dispatches signed verification email via Hostinger SMTP. Dispatches notification to administrators. Logs action in append-only `audit_logs`. If IP exceeds 3 attempts in 10 minutes or triggers honeypot, escalates to Cloudflare Turnstile CAPTCHA.
 * **Database Requirements:** Inserts into `users` and `audit_logs`.
-* **Dependencies:** Laravel Auth, Hostinger SMTP.
+* **Dependencies:** Laravel Auth, Hostinger SMTP, Rate Limiter (`throttle:5,60`).
 * **Error States:** Duplicate email displays "Email is already registered. Please log in."
 * **Acceptance Criteria:**
   1. Registered user cannot access `/studio` or any creation endpoints.
@@ -107,7 +108,7 @@
 * **Business Logic:**
   * If approved: Updates `users` set `approval_status = 'approved'`, `approved_at = NOW()`, `approved_by = auth()->id()`. Sends email notification to user.
   * If rejected: Updates `approval_status = 'rejected'`, records `rejection_reason`.
-  * If suspended: Updates `approval_status = 'suspended'`, records `suspended_at = NOW()`, cascades to set all user's events to `status = 'suspended'`, and executes `DB::table('sessions')->where('user_id', $id)->delete()` to terminate sessions immediately.
+  * If suspended: Updates `approval_status = 'suspended'`, records `suspended_at = NOW()`, cascades to set all user's events to `status = 'suspended'`, and executes `DB::table('sessions')->where('user_id', $id)->delete()`. Active session records in MariaDB are purged immediately; the user's next HTTP request observes this unauthenticated state and redirects to `/login`.
   * Appends entry to `audit_logs`.
 * **Database Requirements:** Updates `users`, updates `events` (on suspend), inserts `audit_logs`.
 * **Dependencies:** FEAT-03, `EnsureAdmin` middleware, TOTP service.
@@ -277,16 +278,21 @@
 ### FEAT-14: Interactive RSVP Submission with Deduplication
 * **Purpose:** Enables guests to confirm attendance and allows hosts to manage guest counts accurately without duplicate records.
 * **User Type:** Recipient (Guest, no login required).
-* **Expected Behavior:** Guest enters name, phone, selects "Attending" / "Declined", selects total headcount, chooses sub-events, and submits. If phone already exists, system prompts to update existing response. Micro-animation confirms submission.
-* **Required Inputs:** `guest_name` (string), `guest_phone` (string), `attendance_status` ('attending'|'declined'), `total_headcount` (integer 1-10), `sub_events_selected` (array).
-* **Validation Rules:** Name required. Total headcount $\le 10$. Phone sanitized.
-* **Business Logic:** Checks `(event_id, guest_phone)`. Inserts or updates in `rsvps` table. Increments host headcount cache.
+* **Expected Behavior:** Guest enters name, phone and/or email, selects "Attending" / "Declined", selects total headcount, chooses sub-events, and submits. If contact already exists for this celebration, the system prompts and updates the existing response rather than creating a duplicate headcount. Micro-animation confirms submission.
+* **Required Inputs:** `guest_name` (string), `guest_phone` (optional string), `guest_email` (optional string), `attendance_status` ('attending'|'declined'), `total_headcount` (integer 1-10), `sub_events_selected` (array), `hp_rsvp_val` (honeypot).
+* **Validation Rules:**
+  * Name required (2-100 characters).
+  * Contact requirement: Phone OR Email is mandatory (`Rule::requiredIf`).
+  * Total headcount $\le 10$.
+  * Phone normalized to E.164 standard (`+8801XXXXXXXXX` for Bangladesh).
+  * Honeypot empty (`hp_rsvp_val`) and submission timing $\ge 3.0\text{s}$ (supplementary controls).
+* **Business Logic:** Executes inside a transaction with `lockForUpdate()`. Checks `(event_id, normalized_phone)` and `(event_id, normalized_email)`. If existing record is matched, updates headcount, attendance, sub-events, dietary notes, and guest wish, and updates `updated_at`. If no match, inserts new record. Updates host aggregated headcount cache. If IP exceeds 3 submissions in 1 minute, escalates to invisible Cloudflare Turnstile CAPTCHA.
 * **Database Requirements:** Inserts/updates `rsvps` in MariaDB.
 * **Dependencies:** Rate limiter (`throttle:10,1`).
 * **Error States:** Validation failure highlights fields inline.
 * **Acceptance Criteria:**
-  1. Guest receives instant visual confirmation.
-  2. Duplicate submissions by same phone update existing headcount rather than inflating tallies.
+  1. Guest receives instant visual confirmation of RSVP submission or update.
+  2. Duplicate submissions matching normalized phone or email update existing record without inflating total guest headcount.
 * **Classification:** **MVP Phase**.
 
 ---
@@ -295,11 +301,14 @@
 * **Purpose:** Allows guests to leave public or private blessings and congratulatory messages for the hosts.
 * **User Type:** Recipient (Guest, no login required).
 * **Expected Behavior:** Form with Author Name and Message. Submitted wishes appear in a scrollable card wall on the invitation page.
-* **Required Inputs:** `author_name` (string, max 80 chars), `message` (text, max 500 chars).
-* **Validation Rules:** HTML tags stripped; profanity filter applied.
-* **Business Logic:** Inserts into `guestbook_entries` with status `approved` (or `pending` if host enabled moderation).
+* **Required Inputs:** `author_name` (string, max 80 chars), `message` (text, max 500 chars), `hp_guestbook_val` (honeypot).
+* **Validation Rules:**
+  * Author Name: 2-80 characters.
+  * Message: 1-500 characters, HTML tags stripped, profanity filter applied.
+  * Honeypot empty and submission timing $\ge 3.0\text{s}$ (supplementary controls).
+* **Business Logic:** Inserts into `guestbook_entries` with status `approved` (or `pending` if host enabled moderation). If IP exceeds 3 submissions in 1 minute, escalates to invisible Cloudflare Turnstile CAPTCHA.
 * **Database Requirements:** Inserts into `guestbook_entries`.
-* **Dependencies:** None.
+* **Dependencies:** Rate limiter (`throttle:5,1`).
 * **Error States:** Empty message rejected with error notice.
 * **Acceptance Criteria:**
   1. Clean, sanitized text displays in guestbook stream.
@@ -377,7 +386,7 @@
 <div align="center">
 
 ### Current Milestone Status:
-**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+**Revision 01.2 Complete — Awaiting Owner Approval**
 
 *(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 

@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/roadmap/DEVELOPMENT_ROADMAP.md`  
-**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
+**Status:** Revision 01.2 Complete — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Director of Engineering & Lead Technical Program Manager  
 
@@ -38,18 +38,35 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 ### Phase A — Foundation & Environment Setup
 * **Objectives:** Establish the clean Laravel 13 project skeleton, configure MariaDB database connection, compile Tailwind CSS design tokens, and verify Hostinger compatibility.
 * **Features:** Framework initialization, configuration files, environment variables, base layout.
-* **Technical Tasks:**
-  1. Initialize clean Laravel 13 project with PHP 8.3+.
-  2. Configure `config/database.php` with `mariadb` driver (InnoDB storage engine, `utf8mb4_unicode_ci`).
-  3. Configure Tailwind CSS v3 with verified UTSOB design tokens (fonts, colors, elevations).
-  4. Configure database cache (`CACHE_STORE=database`) and session driver (`SESSION_DRIVER=database`).
-  5. Set up Pest / PHPUnit test harness.
-* **Database Changes:** Run initial migrations: `users`, `cache`, `sessions`, `jobs`.
-* **Prerequisites & Dependencies:** PHP 8.3+ and Composer CLI available in environment.
-* **Security Considerations:** Ensure `.env` is ignored by Git; enforce strong app key generation.
-* **Test Scenarios:** Database connection test against MariaDB, migration execution and rollback tests.
-* **Measurable Acceptance Criteria:** `php artisan migrate:fresh` executes cleanly; test suite passes with 100% green; local dev server boots in $< 1\text{s}$.
-* **Rollback Considerations:** If package initialization fails, clean directory and re-run with exact verified constraints.
+* **Prerequisites & Dependencies:**
+  * System PHP $\ge 8.3.0$ with extensions (`ext-pdo_mysql`, `ext-gd`, `ext-mbstring`, `ext-xml`, `ext-curl`, `ext-zip`, `ext-intl`).
+  * Composer CLI $\ge 2.6.0$, Node.js $\ge 18.0.0$, and npm $\ge 9.0.0$ available.
+  * MariaDB $\ge 10.5$ database instance provisioned with `utf8mb4_unicode_ci` collation.
+  * Formal Project Owner Authorization received for Phase A.
+* **Environment Verification Steps:**
+  1. Verify PHP CLI runtime: `php -v` (confirm PHP 8.3+).
+  2. Verify PHP extensions: `php -m | grep -E "pdo_mysql|gd|mbstring|xml|curl|zip|intl"`.
+  3. Verify GD WebP support: `php -r "var_dump(gd_info());"` (confirm WebP Support is true).
+  4. Verify database engine: `mysql -u ... -e "SELECT VERSION();"` (confirm $\ge \text{MariaDB 10.5}$).
+* **Exact Expected Deliverables:**
+  1. Clean Laravel 13 repository skeleton with `.env.example` and production `.gitignore`.
+  2. `composer.json` with frozen package constraints: `laravel/framework: ^13.0`, `livewire/livewire: ^3.5`, `intervention/image: ^3.7`, `pestphp/pest: ^3.0`.
+  3. `package.json` with frozen frontend dependencies: `tailwindcss: ^3.4.17`, `@tailwindcss/forms: ^0.5.10`, `@tailwindcss/typography: ^0.5.16`, `autoprefixer: ^10.4.20`, `postcss: ^8.4.49`, `vite: ^5.4.14`.
+  4. Initial database migrations: `users` (with `role` and `approval_status`), `sessions` (database session store), `cache`, `jobs`, `failed_jobs`.
+  5. Tailwind CSS v3.4 configuration with UTSOB palette tokens (Garnet `#4A1521`, Gold `#D4AF37`, Emerald `#0E3B2F`, etc.) and typography pairings.
+* **Automated Test Requirements:**
+  1. `DatabaseConnectionTest`: Validates active PDO connection to MariaDB InnoDB.
+  2. `MigrationRollbackTest`: Confirms `migrate:fresh` and `migrate:rollback` execute cleanly without schema or foreign key errors.
+  3. `SessionStoreTest`: Confirms session creation, read, and delete via `sessions` database table.
+  4. `ViteAssetCompilationTest`: Confirms `npm run build` exits with code 0 and outputs production bundles in `public/build/`.
+* **Rollback Strategy:** If framework initialization or package dependencies encounter unresolvable environment issues, execute `git reset --hard HEAD` to restore the pre-Phase-A repository state without impacting documentation or git history.
+* **Measurable Acceptance Criteria:**
+  1. `php artisan --version` outputs `Laravel Framework 13.x`.
+  2. `php artisan migrate:fresh` executes cleanly in $< 5\text{s}$.
+  3. `vendor/bin/pest` executes baseline tests with 100% green (0 failures, 0 warnings).
+  4. `npm run build` completes in $< 10\text{s}$ with zero warnings.
+  5. `.env` strictly specifies `SESSION_DRIVER=database` and `CACHE_STORE=database`.
+* **Exit Gate:** All automated tests pass; assets build cleanly; git commit `chore(setup): initialize Laravel 13 foundation, MariaDB config, and Tailwind tokens` pushed to `main`; formal completion report presented to project owner before commencing Phase B.
 * **Documentation:** `docs/setup/LOCAL_DEVELOPMENT.md`.
 * **Commit Strategy:** `chore(setup): initialize Laravel 13 foundation, MariaDB config, and Tailwind tokens`.
 * **Completion Conditions:** Clean repository build with passing baseline tests.
@@ -137,7 +154,7 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
   5. Implement Bengali script typing support and font rendering.
 * **Database Changes:** Create `events` table with `status = 'draft'` default and MariaDB JSON payload.
 * **Prerequisites & Dependencies:** Phase B, Phase D.
-* **Security Considerations:** Restrict studio access to `approved_user` role via middleware; origin check on postMessage.
+* **Security Considerations:** Restrict studio access to `role = 'creator'` and `approval_status = 'approved'` via middleware; origin check on postMessage.
 * **Test Scenarios:** State persistence across page reloads; slug collision handling; auto-save timing.
 * **Measurable Acceptance Criteria:** Real-time preview updates within 30ms of user input; zero drag-and-drop bugs on mobile.
 * **Rollback Considerations:** Save draft recovery mechanism in localStorage if network connection drops.
@@ -307,7 +324,7 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 <div align="center">
 
 ### Current Milestone Status:
-**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+**Revision 01.2 Complete — Awaiting Owner Approval**
 
 *(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 

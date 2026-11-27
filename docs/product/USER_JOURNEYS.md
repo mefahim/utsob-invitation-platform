@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/product/USER_JOURNEYS.md`  
-**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
+**Status:** Revision 01.2 Complete — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Lead UX Architect & Technical Systems Analyst  
 
@@ -123,7 +123,7 @@ sequenceDiagram
    * When an admin suspends a user account:
      - `users.approval_status = 'suspended'`.
      - All associated events transition to `events.status = 'suspended'`.
-     - Active sessions in `sessions` table are deleted immediately (`DB::table('sessions')->where('user_id', $user->id)->delete()`), invalidating the creator's session immediately.
+     - Active sessions in `sessions` table are deleted immediately (`DB::table('sessions')->where('user_id', $user->id)->delete()`). When the creator issues their next HTTP request, Laravel's `StartSession` middleware detects no matching session row, invalidating the session and redirecting to `/login` with an informative suspension notice.
      - Public celebration URLs return HTTP `403/410` (*"This celebration page is temporarily unavailable."*).
 2. **Individual Invitation Suspension:**
    * If a single celebration violates policy (e.g., copyright issue), only that celebration is suspended (`events.status = 'suspended'`).
@@ -205,8 +205,9 @@ sequenceDiagram
 * **Add to Calendar:** One-tap button generating `.ics` download or Google Calendar link.
 
 ### Step 4: Submitting an RSVP
-* **Fields:** Guest Full Name, Attendance Status ("Joyfully Accepts" / "Regretfully Declines"), Total Headcount (1 to 5), Sub-Events Attending checkboxes, Dietary Preferences, and Personal Wish.
-* **Deduplication:** Matching phone number prompts guest to update existing response, preventing headcount distortion.
+* **Fields:** Guest Full Name, Contact (Phone and/or Email; at least one mandatory), Attendance Status ("Joyfully Accepts" / "Regretfully Declines"), Total Headcount (1 to 5), Sub-Events Attending checkboxes, Dietary Preferences, and Personal Wish.
+* **Deduplication:** Phone numbers are normalized to E.164 (`+8801XXXXXXXXX`). If a matching normalized phone or email already exists for this celebration, the submission updates the existing response rather than creating a duplicate row, keeping host catering numbers accurate.
+* **Security Controls:** Supplementary honeypot and 3s submission timer prevent automated spam; Cloudflare Turnstile CAPTCHA escalates if suspicious submission bursts occur.
 * **Action:** Guest taps "Confirm RSVP".
 * **Feedback:** Instant micro-animation (confetti burst) with confirmation message. Headcount updates immediately on host dashboard.
 
@@ -218,7 +219,7 @@ sequenceDiagram
 <div align="center">
 
 ### Current Milestone Status:
-**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+**Revision 01.2 Complete — Awaiting Owner Approval**
 
 *(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 
