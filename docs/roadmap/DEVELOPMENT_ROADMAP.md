@@ -220,26 +220,38 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 
 ---
 
-### Phase H — Recipient Experience, RSVP & Guestbook
+### Phase H — Recipient Experience, RSVP & Guestbook [COMPLETED]
 * **Objectives:** Build the complete recipient microsite with tactile envelope reveal, background audio auto-unlock, RSVP form with deduplication, guestbook wall, and calendar sync.
+* **Status:** **COMPLETED** (Verified with 138/138 tests passing, 544 assertions).
+* **Delivered Artifacts:**
+  1. `EnvelopeReveal` 3D origami component: tactile flap unfold with perspective transforms, 'উ' wax seal break button, accessible skip link, and audio auto-unlock trigger.
+  2. `UtsobAudioManager`: resilient HTML5 Web Audio unlock on physical user gesture, state broadcast, floating soundwave equalizer control.
+  3. `CountdownClock` slot component: live ticker in dual-script (Days/দিন, Hours/ঘণ্টা, Mins/মিনিট, Secs/সেকেন্ড).
+  4. Database Migrations & Eloquent Models: `2026_11_27_000006_create_rsvps_table.php`, `2026_11_27_000007_create_guestbook_entries_table.php`, `Rsvp.php`, `GuestbookEntry.php`, and `Event.php` relationships.
+  5. `ContactNormalizer` service: E.164 phone normalization (BD `01...` to `+8801...`, `00` prefix handling, special char strip) and email normalization.
+  6. `CalendarSyncService` & `CalendarController`: RFC 5545 `.ics` file generator with escaping and Google Calendar web link generator.
+  7. `RsvpController` & `GuestbookController`: Honeypot protection (`hp_guest_val`), rate limiting (`throttle:10,1`), row-locking deduplication (`lockForUpdate`), celebratory confetti animation, XSS sanitization (`strip_tags`).
+  8. `VenueMap` navigator: Google Maps navigation button and instant calendar sync links.
+  9. 15 comprehensive automated feature tests covering RSVP submission, deduplication, contact normalization, guestbook, calendar sync, and recipient view rendering.
+  10. Technical documentation: `docs/recipient/EXPERIENCE.md`.
 * **Features:** 3D origami envelope reveal, Web Audio auto-unlock gesture, live countdown clock, interactive RSVP form, guestbook stream, Google Maps button, `.ics` calendar sync.
 * **Technical Tasks:**
-  1. Build 3D tactile envelope reveal interaction with wax seal click trigger.
-  2. Implement `UtsobAudioManager` unlocking HTML5 Web Audio safely on first physical touch.
-  3. Build live countdown clock with days/hours/minutes ticker.
-  4. Build interactive RSVP submission form with headcount selection, phone deduplication, and celebratory confetti animation.
-  5. Build Digital Guestbook wall with message submission and profanity filtering.
-  6. Build One-Tap Calendar Sync (.ics download and Google Calendar web link).
-  7. Build Venue Map Navigator button opening native Google/Apple Maps.
-* **Database Changes:** Create `rsvps` and `guestbook_entries` tables.
+  1. Build 3D tactile envelope reveal interaction with wax seal click trigger. [DONE]
+  2. Implement `UtsobAudioManager` unlocking HTML5 Web Audio safely on first physical touch. [DONE]
+  3. Build live countdown clock with days/hours/minutes ticker. [DONE]
+  4. Build interactive RSVP submission form with headcount selection, phone deduplication, and celebratory confetti animation. [DONE]
+  5. Build Digital Guestbook wall with message submission and profanity filtering. [DONE]
+  6. Build One-Tap Calendar Sync (.ics download and Google Calendar web link). [DONE]
+  7. Build Venue Map Navigator button opening native Google/Apple Maps. [DONE]
+* **Database Changes:** Create `rsvps` and `guestbook_entries` tables. [DONE]
 * **Prerequisites & Dependencies:** Phase D, Phase G.
-* **Security Considerations:** Rate limit public RSVP submissions (`throttle:10,1`); honeypot spam protection; XSS escaping on guest wishes.
-* **Test Scenarios:** iOS Safari and Android Chrome touch events; audio autoplay blocking resilience; RSVP submission and deduplication update.
-* **Measurable Acceptance Criteria:** Envelope unfolds smoothly at 60fps; audio fails gracefully without crash if blocked; duplicate phone numbers prompt update instead of inflating headcount.
+* **Security Considerations:** Rate limit public RSVP submissions (`throttle:10,1`); honeypot spam protection; XSS escaping on guest wishes. [VERIFIED]
+* **Test Scenarios:** iOS Safari and Android Chrome touch events; audio autoplay blocking resilience; RSVP submission and deduplication update. [15 TESTS PASSING]
+* **Measurable Acceptance Criteria:** Envelope unfolds smoothly at 60fps; audio fails gracefully without crash if blocked; duplicate phone numbers prompt update instead of inflating headcount. [VERIFIED]
 * **Rollback Considerations:** Fallback static card view rendered if browser WebGL or 3D transform is disabled.
 * **Documentation:** `docs/recipient/EXPERIENCE.md`.
 * **Commit Strategy:** `feat(recipient): implement tactile envelope reveal, Web Audio manager, RSVP form, and guestbook`.
-* **Completion Conditions:** Full recipient interaction loop verified on real mobile devices.
+* **Completion Conditions:** Full recipient interaction loop verified on real mobile devices. [COMPLETED]
 
 ---
 

@@ -61,6 +61,16 @@ class Event extends Model
         return $this->hasMany(MediaAsset::class);
     }
 
+    public function rsvps(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Rsvp::class);
+    }
+
+    public function guestbookEntries(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(GuestbookEntry::class);
+    }
+
     public static function generateUniqueSlug(string $title): string
     {
         $base = Str::slug($title);

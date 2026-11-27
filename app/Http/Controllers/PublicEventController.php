@@ -96,6 +96,19 @@ class PublicEventController extends Controller
         $whatsappUrl = "https://api.whatsapp.com/send?text=" . rawurlencode($shareText);
         $qrDataUri = $this->qrCodeService->generateDataUri($publicUrl);
 
+        // Ambient Audio Resolution
+        $audioUrl = null;
+        $ambient = $event->payload_data['ambient_audio'] ?? [];
+        if (! empty($ambient['id'])) {
+            if ($ambient['id'] === 'custom' && ! empty($ambient['file_name'])) {
+                $audioAsset = \App\Models\MediaAsset::where('event_id', $event->id)->where('asset_type', 'audio')->latest()->first();
+                $audioUrl = $audioAsset?->url;
+            } else {
+                $preset = collect((new \App\Services\Media\MediaService())->getAmbientLibrary())->firstWhere('id', $ambient['id']);
+                $audioUrl = $preset['preview_url'] ?? '/audio/ambient/shehnai-sitar.mp3';
+            }
+        }
+
         return view('events.public', [
             'event' => $event,
             'template' => $event->template,
@@ -107,6 +120,7 @@ class PublicEventController extends Controller
             'publicUrl' => $publicUrl,
             'whatsappUrl' => $whatsappUrl,
             'qrDataUri' => $qrDataUri,
+            'audioUrl' => $audioUrl,
             'isDraftPreview' => $isDraftPreview,
         ]);
     }

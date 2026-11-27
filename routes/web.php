@@ -7,6 +7,9 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PublicEventController;
+use App\Http\Controllers\Recipient\CalendarController;
+use App\Http\Controllers\Recipient\GuestbookController;
+use App\Http\Controllers\Recipient\RsvpController;
 use App\Http\Controllers\Studio\MediaController;
 use App\Http\Controllers\Studio\PublishingController;
 use App\Http\Controllers\Studio\SlugCheckController;
@@ -39,8 +42,13 @@ Route::get('/templates', [TemplateCatalogController::class, 'index'])->name('tem
 Route::get('/templates/{category}', [TemplateCatalogController::class, 'index'])->name('templates.category');
 Route::get('/templates/{slug}/preview', [TemplatePreviewController::class, 'show'])->name('templates.preview');
 
-// Public Celebration Microsite Route (/e/{slug})
+// Public Celebration Microsite & Recipient Interaction Routes (/e/{slug})
 Route::get('/e/{slug}', [PublicEventController::class, 'show'])->name('events.public');
+Route::post('/e/{slug}/rsvp', [RsvpController::class, 'store'])->middleware('throttle:10,1')->name('events.rsvp');
+Route::post('/e/{slug}/guestbook', [GuestbookController::class, 'store'])->middleware('throttle:15,1')->name('events.guestbook.store');
+Route::get('/e/{slug}/guestbook', [GuestbookController::class, 'index'])->name('events.guestbook.index');
+Route::get('/e/{slug}/calendar.ics', [CalendarController::class, 'ics'])->name('events.calendar.ics');
+Route::get('/e/{slug}/calendar/google', [CalendarController::class, 'google'])->name('events.calendar.google');
 
 Route::view('/account-suspended', 'auth.account-suspended')->name('account.suspended');
 Route::view('/account-rejected', 'auth.account-rejected')->name('account.rejected');

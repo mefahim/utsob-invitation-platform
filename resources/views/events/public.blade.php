@@ -39,6 +39,23 @@
     </style>
 </head>
 <body class="bg-utsob-cream text-utsob-noir font-body antialiased min-h-screen flex flex-col selection:bg-utsob-gold selection:text-utsob-garnet-dark">
+    <script>window.utsobEventSlug = "{{ $event->slug }}";</script>
+
+    @if(!empty($audioUrl))
+        <!-- Floating Ambient Audio Player Widget -->
+        <aside aria-label="Audio controls" class="fixed top-20 right-4 sm:right-6 z-40" x-data="utsobAudioWidget()" x-cloak>
+            <button type="button"
+                    @click="togglePlay()"
+                    class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 backdrop-blur border border-utsob-gold/50 text-xs font-semibold text-utsob-garnet shadow-lg hover:bg-white hover:scale-105 active:scale-95 transition-all">
+                <span class="flex items-end gap-0.5 h-4" :class="isPlaying ? 'text-emerald-600' : 'text-stone-400'">
+                    <span class="inline-block w-1 bg-current rounded-full" :class="isPlaying ? 'h-3 animate-pulse' : 'h-2'"></span>
+                    <span class="inline-block w-1 bg-current rounded-full" :class="isPlaying ? 'h-4 animate-pulse' : 'h-3'"></span>
+                    <span class="inline-block w-1 bg-current rounded-full" :class="isPlaying ? 'h-2 animate-pulse' : 'h-1'"></span>
+                </span>
+                <span x-text="isPlaying ? '{{ __('Music On') }}' : '{{ __('Play Music') }}'"></span>
+            </button>
+        </aside>
+    @endif
 
     <!-- Host Draft Preview Notice Banner -->
     @if($isDraftPreview)
@@ -154,6 +171,32 @@
 
     @livewireScripts
     <script>
+        @if(!empty($audioUrl))
+            document.addEventListener('DOMContentLoaded', () => {
+                if (window.UtsobAudioManager) {
+                    window.utsobAudio = new UtsobAudioManager(@json($audioUrl));
+                }
+            });
+
+            function utsobAudioWidget() {
+                return {
+                    isPlaying: false,
+                    isMuted: false,
+                    init() {
+                        window.addEventListener('utsob:audio-state', (e) => {
+                            this.isPlaying = e.detail.isPlaying;
+                            this.isMuted = e.detail.isMuted;
+                        });
+                    },
+                    togglePlay() {
+                        if (window.utsobAudio) {
+                            window.utsobAudio.togglePlay();
+                        }
+                    }
+                };
+            }
+        @endif
+
         function utsobPublicShare() {
             return {
                 shareModalOpen: false,
