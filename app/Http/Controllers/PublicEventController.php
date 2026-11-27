@@ -36,7 +36,12 @@ class PublicEventController extends Controller
             abort(404, 'Celebration not found or link has expired.');
         }
 
-        // 3. Draft Mode Visibility Gate
+        // 3. Suspended Event Moderation Gate
+        if ($event->isSuspended()) {
+            return response()->view('events.suspended', ['event' => $event], 200);
+        }
+
+        // 4. Draft Mode Visibility Gate
         $isDraftPreview = false;
         if ($event->isDraft()) {
             $user = auth()->user();

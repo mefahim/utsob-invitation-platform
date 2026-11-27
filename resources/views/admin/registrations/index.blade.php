@@ -1,50 +1,31 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('content')
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-utsob-gold/30">
-        <div>
-            <h1 class="text-2xl sm:text-3xl font-display font-bold text-utsob-garnet">
-                Registration Review Queue
-            </h1>
-            <p class="text-xs sm:text-sm text-utsob-noir/70 font-serif">
-                নতুন আবেদনকারী পর্যালোচনার প্রশাসনিক নিয়ন্ত্রণ কক্ষ
-            </p>
-        </div>
-        <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-utsob-garnet/10 text-utsob-garnet border border-utsob-garnet/20">
-                Super Admin Access
-            </span>
-        </div>
-    </div>
+@section('title', 'Registration Review Queue')
+@section('admin_title', 'Registration Review Queue')
+@section('admin_subtitle', 'নতুন আবেদনকারী পর্যালোচনা, অনুমোদন ও প্রত্যাখ্যানের প্রশাসনিক নিয়ন্ত্রণ কক্ষ')
 
-    @if (session('success'))
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-800 font-medium">
-            ✓ {{ session('success') }}
-        </div>
-    @endif
-
+@section('admin_content')
+<div class="space-y-6">
     <!-- Status Tabs -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-2">
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 text-xs font-semibold">
         <a href="{{ route('admin.registrations.index', ['status' => 'pending']) }}"
-           class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'pending' ? 'bg-amber-600 text-white shadow' : 'bg-white text-utsob-noir/70 hover:bg-amber-50 border border-gray-200' }}">
+           class="px-4 py-2 rounded-xl whitespace-nowrap transition {{ $currentStatus === 'pending' ? 'bg-amber-600 text-white shadow' : 'bg-white text-utsob-noir/70 hover:bg-amber-50 border border-gray-200' }}">
             Pending Review ({{ $counts['pending'] }})
         </a>
         <a href="{{ route('admin.registrations.index', ['status' => 'approved']) }}"
-           class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'approved' ? 'bg-emerald-700 text-white shadow' : 'bg-white text-utsob-noir/70 hover:bg-emerald-50 border border-gray-200' }}">
+           class="px-4 py-2 rounded-xl whitespace-nowrap transition {{ $currentStatus === 'approved' ? 'bg-emerald-700 text-white shadow' : 'bg-white text-utsob-noir/70 hover:bg-emerald-50 border border-gray-200' }}">
             Approved ({{ $counts['approved'] }})
         </a>
         <a href="{{ route('admin.registrations.index', ['status' => 'rejected']) }}"
-           class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'rejected' ? 'bg-red-700 text-white shadow' : 'bg-white text-utsob-noir/70 hover:bg-red-50 border border-gray-200' }}">
+           class="px-4 py-2 rounded-xl whitespace-nowrap transition {{ $currentStatus === 'rejected' ? 'bg-red-700 text-white shadow' : 'bg-white text-utsob-noir/70 hover:bg-red-50 border border-gray-200' }}">
             Rejected ({{ $counts['rejected'] }})
         </a>
         <a href="{{ route('admin.registrations.index', ['status' => 'suspended']) }}"
-           class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'suspended' ? 'bg-gray-800 text-white shadow' : 'bg-white text-utsob-noir/70 hover:bg-gray-100 border border-gray-200' }}">
+           class="px-4 py-2 rounded-xl whitespace-nowrap transition {{ $currentStatus === 'suspended' ? 'bg-gray-800 text-white shadow' : 'bg-white text-utsob-noir/70 hover:bg-gray-100 border border-gray-200' }}">
             Suspended ({{ $counts['suspended'] }})
         </a>
         <a href="{{ route('admin.registrations.index', ['status' => 'all']) }}"
-           class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'all' ? 'bg-utsob-garnet text-utsob-gold shadow' : 'bg-white text-utsob-noir/70 hover:bg-gray-100 border border-gray-200' }}">
+           class="px-4 py-2 rounded-xl whitespace-nowrap transition {{ $currentStatus === 'all' ? 'bg-utsob-garnet text-utsob-gold shadow' : 'bg-white text-utsob-noir/70 hover:bg-gray-100 border border-gray-200' }}">
             All Users
         </a>
     </div>
@@ -59,7 +40,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="bg-utsob-cream border-b border-utsob-gold/20 text-utsob-noir/70 uppercase tracking-wider font-semibold">
+                        <tr class="bg-utsob-cream/60 border-b border-utsob-gold/20 text-utsob-noir/70 uppercase tracking-wider font-semibold">
                             <th class="p-4">Applicant</th>
                             <th class="p-4">Contact</th>
                             <th class="p-4">Email Status</th>
@@ -132,7 +113,7 @@
                                             </button>
                                         @endif
 
-                                        @if($user->isApproved())
+                                        @if($user->isApproved() && $user->id !== auth()->id())
                                             <button type="button"
                                                     onclick="document.getElementById('suspend-form-{{ $user->id }}').classList.toggle('hidden')"
                                                     class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 transition">

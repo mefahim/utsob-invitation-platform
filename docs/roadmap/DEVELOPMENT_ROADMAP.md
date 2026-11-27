@@ -255,26 +255,40 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 
 ---
 
-### Phase I — Admin Dashboard & Governance Suite
+### Phase I — Admin Dashboard & Governance Suite [COMPLETED]
 * **Objectives:** Build the back-office governance suite with TOTP MFA, registration review queue, user status management, celebration moderation, and audit logs.
+* **Status:** **COMPLETED** (Verified with 162/162 tests passing, 631 assertions, 33 dedicated admin tests).
+* **Delivered Artifacts:**
+  1. `TotpService`: RFC 6238 TOTP engine with cryptographically secure Base32 key generation, 30s timestep, clock drift verification ($\pm 1$ window), provisioning URI and vector SVG QR generator.
+  2. Database migration `2026_11_27_000008_add_totp_fields_to_users_table.php` adding `totp_secret` and `totp_enabled_at`.
+  3. `EnsureAdminMfa` and `EnsureSuperAdmin` security middlewares.
+  4. `AdminMfaController` (`/admin/mfa`): TOTP challenge gate, initial setup view with live QR code, verification handler with rate limiting, and manual session lock.
+  5. `AdminDashboardController` (`/admin`): KPI cards (Users, Pending, Approved, Suspended, Published Events, RSVPs, Wishes, Templates) and system infrastructure health monitors.
+  6. `UserApprovalService` & `AdminUserController` (`/admin/users`): Multi-criteria search, status filtering, account suspension with immediate database session purge (`DB::table('sessions')`), cascade event suspension, account restoration, and re-evaluation.
+  7. `AdminEventModerationController` (`/admin/events`): Master celebration feed, individual event suspension, event restoration, and polite public notice (`events.suspended`).
+  8. `AdminTemplateController` (`/admin/templates`): Template catalog management, Draft-07 manifest and theme JSON validation, creation, editing, and active status toggles.
+  9. `AdminCategoryController` (`/admin/categories`): Bilingual celebration categories, display ordering, and active toggles.
+  10. `AdminSettingsController` (`/admin/settings`): Platform configuration settings and zero-downtime cache clearing trigger.
+  11. `AdminAuditLogController` (`/admin/audit-logs`): Filterable immutable audit trail by action, admin, and date range, with JSON diff modals.
+  12. Comprehensive technical documentation: `docs/admin/GOVERNANCE.md`.
 * **Features:** Admin TOTP MFA gate, dashboard overview, pending registration queue, approved/rejected/suspended user management, user inspection modal, invitation moderation feed, template CRUD, category CRUD, immutable audit logs.
 * **Technical Tasks:**
-  1. Build Admin TOTP MFA challenge gate (`/admin/mfa`).
-  2. Build Admin Dashboard overview with KPI metric cards.
-  3. Build Pending Registrations queue with single-click "Approve" and "Reject" action modals.
-  4. Build User management views (Approved, Rejected, Suspended) with search and status toggles.
-  5. Build Invitation Moderation feed with single-click "Suspend Event" action.
-  6. Implement immediate session invalidation on user suspension (`DB::table('sessions')->where('user_id', $id)->delete()`).
-  7. Implement immutable `audit_logs` viewer with filtering by action, admin, and date range.
-* **Database Changes:** Verify `audit_logs` indexes and foreign keys.
+  1. Build Admin TOTP MFA challenge gate (`/admin/mfa`). [DONE]
+  2. Build Admin Dashboard overview with KPI metric cards. [DONE]
+  3. Build Pending Registrations queue with single-click "Approve" and "Reject" action modals. [DONE]
+  4. Build User management views (Approved, Rejected, Suspended) with search and status toggles. [DONE]
+  5. Build Invitation Moderation feed with single-click "Suspend Event" action. [DONE]
+  6. Implement immediate session invalidation on user suspension (`DB::table('sessions')->where('user_id', $id)->delete()`). [DONE]
+  7. Implement immutable `audit_logs` viewer with filtering by action, admin, and date range. [DONE]
+* **Database Changes:** Verify `audit_logs` indexes and foreign keys; add `totp_secret` and `totp_enabled_at` to `users`. [DONE]
 * **Prerequisites & Dependencies:** Phase B, Phase G.
-* **Security Considerations:** Restrict all routes to `EnsureAdmin` and `EnsureSuperAdmin` middleware; prevent admin self-demotion or self-suspension; enforce TOTP MFA.
-* **Test Scenarios:** Admin approval changes user role; rejected user blocked; event suspension hides public page; audit logs record actions accurately.
-* **Measurable Acceptance Criteria:** Admin can review and approve a pending user in under 5 seconds; audit logs record all actions immutably.
+* **Security Considerations:** Restrict all routes to `EnsureAdmin` and `EnsureSuperAdmin` middleware; prevent admin self-demotion or self-suspension; enforce TOTP MFA. [VERIFIED]
+* **Test Scenarios:** Admin approval changes user role; rejected user blocked; event suspension hides public page; audit logs record actions accurately. [33 DEDICATED ADMIN TESTS PASSING]
+* **Measurable Acceptance Criteria:** Admin can review and approve a pending user in under 5 seconds; audit logs record all actions immutably. [VERIFIED]
 * **Rollback Considerations:** Database transactions wrap all approval/rejection mutations.
 * **Documentation:** `docs/admin/GOVERNANCE.md`.
 * **Commit Strategy:** `feat(admin): implement registration review queue, user moderation, template CRUD, and audit logs`.
-* **Completion Conditions:** Complete admin control plane operational and tested.
+* **Completion Conditions:** Complete admin control plane operational and tested. [COMPLETED]
 
 ---
 

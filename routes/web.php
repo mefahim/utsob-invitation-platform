@@ -1,5 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuditLogController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminEventModerationController;
+use App\Http\Controllers\Admin\AdminMfaController;
+use App\Http\Controllers\Admin\AdminSettingsController;
+use App\Http\Controllers\Admin\AdminTemplateController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\RegistrationReviewController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -137,12 +145,56 @@ Route::middleware(['auth', 'account.approved'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Administrator Routes (Protected by EnsureAdmin)
+| Administrator Routes (Protected by EnsureAdmin and EnsureAdminMfa)
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/registrations', [RegistrationReviewController::class, 'index'])->name('registrations.index');
-    Route::post('/registrations/{user}/approve', [RegistrationReviewController::class, 'approve'])->name('registrations.approve');
-    Route::post('/registrations/{user}/reject', [RegistrationReviewController::class, 'reject'])->name('registrations.reject');
-    Route::post('/registrations/{user}/suspend', [RegistrationReviewController::class, 'suspend'])->name('registrations.suspend');
+    // TOTP Multi-Factor Authentication Challenge & Lock
+    Route::get('/mfa', [AdminMfaController::class, 'show'])->name('mfa');
+    Route::post('/mfa', [AdminMfaController::class, 'verify'])->middleware('throttle:5,1')->name('mfa.verify');
+    Route::post('/mfa/lock', [AdminMfaController::class, 'lock'])->name('mfa.lock');
+
+    // MFA-Protected Governance Control Plane
+    Route::middleware('admin.mfa')->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        // Registration Review Queue
+        Route::get('/registrations', [RegistrationReviewController::class, 'index'])->name('registrations.index');
+        Route::post('/registrations/{user}/approve', [RegistrationReviewController::class, 'approve'])->name('registrations.approve');
+        Route::post('/registrations/{user}/reject', [RegistrationReviewController::class, 'reject'])->name('registrations.reject');
+        Route::post('/registrations/{user}/suspend', [RegistrationReviewController::class, 'suspend'])->name('registrations.suspend');
+
+        // User Management Suite
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/users/{user}/suspend', [AdminUserController::class, 'suspend'])->name('users.suspend');
+        Route::post('/users/{user}/restore', [AdminUserController::class, 'restore'])->name('users.restore');
+        Route::post('/users/{user}/reevaluate', [AdminUserController::class, 'reevaluate'])->name('users.reevaluate');
+
+        // Invitation Feed & Content Moderation
+        Route::get('/events', [AdminEventModerationController::class, 'index'])->name('events.index');
+        Route::post('/events/{event}/suspend', [AdminEventModerationController::class, 'suspend'])->name('events.suspend');
+        Route::post('/events/{event}/restore', [AdminEventModerationController::class, 'restore'])->name('events.restore');
+
+        // Template Engine Management
+        Route::get('/templates', [AdminTemplateController::class, 'index'])->name('templates.index');
+        Route::get('/templates/create', [AdminTemplateController::class, 'create'])->name('templates.create');
+        Route::post('/templates', [AdminTemplateController::class, 'store'])->name('templates.store');
+        Route::get('/templates/{template}/edit', [AdminTemplateController::class, 'edit'])->name('templates.edit');
+        Route::put('/templates/{template}', [AdminTemplateController::class, 'update'])->name('templates.update');
+        Route::post('/templates/{template}/toggle', [AdminTemplateController::class, 'toggleActive'])->name('templates.toggle');
+
+        // Celebration Category Management
+        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+        Route::post('/categories/{category}/toggle', [AdminCategoryController::class, 'toggleActive'])->name('categories.toggle');
+
+        // Platform Settings & Cache Maintenance
+        Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
+        Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+        Route::post('/settings/clear-cache', [AdminSettingsController::class, 'clearCache'])->name('settings.clear-cache');
+
+        // Immutable Audit Trail
+        Route::get('/audit-logs', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
+    });
 });

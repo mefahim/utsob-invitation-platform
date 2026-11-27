@@ -52,8 +52,8 @@
 
                 @auth
                     @if(auth()->user()->isAdmin())
-                        <a href="{{ route('admin.registrations.index') }}" class="text-xs sm:text-sm font-medium text-utsob-garnet hover:text-utsob-garnet-dark font-semibold">
-                            Admin Queue
+                        <a href="{{ route('admin.dashboard') }}" class="text-xs sm:text-sm font-medium text-utsob-garnet hover:text-utsob-garnet-dark font-semibold">
+                            Admin Portal
                         </a>
                     @endif
 

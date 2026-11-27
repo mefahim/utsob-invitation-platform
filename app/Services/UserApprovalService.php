@@ -88,6 +88,9 @@ class UserApprovalService
             'rejection_reason' => $reason,
         ])->save();
 
+        // Cascade to all celebrations: mark them as suspended
+        $user->events()->where('status', '!=', 'suspended')->update(['status' => 'suspended']);
+
         // Immediate session invalidation across all devices via database session store
         DB::table('sessions')->where('user_id', $user->id)->delete();
 
@@ -101,6 +104,62 @@ class UserApprovalService
                 'rejection_reason' => $reason,
                 'suspended_at' => (string) $user->suspended_at,
                 'suspended_by' => $admin?->id,
+            ]
+        );
+
+        return $user;
+    }
+
+    /**
+     * Restore a suspended user account back to approved status.
+     */
+    public function restore(User $user, ?User $admin = null): User
+    {
+        $oldStatus = $user->approval_status;
+
+        $user->forceFill([
+            'approval_status' => 'approved',
+            'suspended_at' => null,
+            'suspended_by' => null,
+            'rejection_reason' => null,
+        ])->save();
+
+        AuditLog::record(
+            action: 'user.restored',
+            userId: $admin?->id ?? auth()->id() ?? $user->id,
+            target: $user,
+            oldValues: ['approval_status' => $oldStatus],
+            newValues: [
+                'approval_status' => 'approved',
+                'restored_by' => $admin?->id,
+            ]
+        );
+
+        return $user;
+    }
+
+    /**
+     * Re-evaluate a rejected user account, moving them back to pending queue.
+     */
+    public function reevaluate(User $user, ?User $admin = null): User
+    {
+        $oldStatus = $user->approval_status;
+
+        $user->forceFill([
+            'approval_status' => 'pending',
+            'rejection_reason' => null,
+            'approved_at' => null,
+            'approved_by' => null,
+        ])->save();
+
+        AuditLog::record(
+            action: 'user.reevaluated',
+            userId: $admin?->id ?? auth()->id() ?? $user->id,
+            target: $user,
+            oldValues: ['approval_status' => $oldStatus],
+            newValues: [
+                'approval_status' => 'pending',
+                'reevaluated_by' => $admin?->id,
             ]
         );
 

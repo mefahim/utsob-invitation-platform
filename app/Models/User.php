@@ -46,6 +46,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'totp_secret',
     ];
 
     /**
@@ -59,6 +60,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'totp_enabled_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -77,6 +79,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isAdmin(): bool
     {
         return in_array($this->role, ['superadmin', 'admin'], true);
+    }
+
+    /**
+     * Check if user has completed TOTP MFA setup.
+     */
+    public function hasTotpEnabled(): bool
+    {
+        return ! empty($this->totp_secret) && $this->totp_enabled_at !== null;
     }
 
     /**

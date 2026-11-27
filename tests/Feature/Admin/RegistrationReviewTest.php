@@ -36,7 +36,9 @@ class RegistrationReviewTest extends TestCase
             'approval_status' => 'pending',
         ]);
 
-        $response = $this->actingAs($admin)->get('/admin/registrations');
+        $response = $this->actingAs($admin)
+            ->withSession(['admin_mfa_verified' => true])
+            ->get('/admin/registrations');
 
         $response->assertStatus(200);
         $response->assertSee('Registration Review Queue');
@@ -55,7 +57,9 @@ class RegistrationReviewTest extends TestCase
             'approval_status' => 'pending',
         ]);
 
-        $response = $this->actingAs($admin)->post("/admin/registrations/{$pending->id}/approve");
+        $response = $this->actingAs($admin)
+            ->withSession(['admin_mfa_verified' => true])
+            ->post("/admin/registrations/{$pending->id}/approve");
 
         $response->assertRedirect();
         $this->assertTrue($pending->fresh()->isApproved());
@@ -80,7 +84,9 @@ class RegistrationReviewTest extends TestCase
             'approval_status' => 'pending',
         ]);
 
-        $response = $this->actingAs($admin)->post("/admin/registrations/{$pending->id}/reject", [
+        $response = $this->actingAs($admin)
+            ->withSession(['admin_mfa_verified' => true])
+            ->post("/admin/registrations/{$pending->id}/reject", [
             'rejection_reason' => 'Duplicate profile and unverified mobile number.',
         ]);
 
@@ -118,7 +124,9 @@ class RegistrationReviewTest extends TestCase
 
         $this->assertDatabaseHas('sessions', ['id' => 'session_test_token_123']);
 
-        $response = $this->actingAs($admin)->post("/admin/registrations/{$creator->id}/suspend", [
+        $response = $this->actingAs($admin)
+            ->withSession(['admin_mfa_verified' => true])
+            ->post("/admin/registrations/{$creator->id}/suspend", [
             'suspension_reason' => 'Misuse of platform services.',
         ]);
 

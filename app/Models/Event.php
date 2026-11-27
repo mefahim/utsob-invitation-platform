@@ -56,6 +56,16 @@ class Event extends Model
         return $this->status === 'published';
     }
 
+    public function isSuspended(): bool
+    {
+        return $this->status === 'suspended';
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->status === 'expired' || ($this->expires_at && $this->expires_at->isPast());
+    }
+
     public function mediaAssets(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(MediaAsset::class);

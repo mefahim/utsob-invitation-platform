@@ -91,7 +91,10 @@ class AuditLog extends Model
         ?int $userId = null,
         ?Model $target = null,
         ?array $oldValues = null,
-        ?array $newValues = null
+        ?array $newValues = null,
+        ?string $ipAddress = null,
+        ?string $userAgent = null,
+        ?string $ip = null
     ): self {
         $request = request();
 
@@ -102,8 +105,8 @@ class AuditLog extends Model
             'target_id' => $target ? $target->getKey() : null,
             'old_values' => $oldValues,
             'new_values' => $newValues,
-            'ip_address' => $request ? $request->ip() : null,
-            'user_agent' => $request ? substr($request->userAgent() ?? '', 0, 500) : null,
+            'ip_address' => $ip ?? $ipAddress ?? ($request ? $request->ip() : null),
+            'user_agent' => $userAgent ?? ($request ? substr($request->userAgent() ?? '', 0, 500) : null),
         ]);
     }
 }

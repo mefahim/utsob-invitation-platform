@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'account.approved' => \App\Http\Middleware\EnsureAccountApproved::class,
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
+            'admin.mfa' => \App\Http\Middleware\EnsureAdminMfa::class,
+            'superadmin' => \App\Http\Middleware\EnsureSuperAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
