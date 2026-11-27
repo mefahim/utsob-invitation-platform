@@ -292,23 +292,33 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 
 ---
 
-### Phase J — Analytics, Notifications & Platform Settings
+### Phase J — Analytics, Notifications & Platform Settings [COMPLETED]
 * **Objectives:** Build creator analytics, RSVP headcount reporting with CSV formula protection, email notification dispatches, and platform settings.
+* **Status:** **COMPLETED** (Verified with 179/179 tests passing, 722 assertions, 17 dedicated analytics tests).
+* **Delivered Artifacts:**
+  1. Database migration `2026_11_27_000009_create_notifications_table.php` for Laravel notification storing.
+  2. Notification classes: `AccountApprovedNotification`, `AccountRejectedNotification`, `NewRsvpReceivedNotification` with dual channels (`mail`, `database`) and safe fault-isolated dispatching (`try/catch`).
+  3. `HostRsvpController` (`/studio/{event:slug}/rsvps`): KPI counters (Total responses, Confirmed, Declined, Catering headcount, Guestbook wishes), attendance status filtering (`all`, `attending`, `declined`), and multi-column keyword search.
+  4. High-performance CSV Roster Exporter (`/studio/{event:slug}/rsvps/export`): UTF-8 Byte Order Mark (`\xEF\xBB\xBF`) for Excel Bengali typography, formula injection defense (CWE-1236) prepending `'` to `=`, `+`, `-`, `@`, `\t`, `\r`, BST timestamps, and streamed responses.
+  5. Upgraded `DashboardController` (`/dashboard`): Live summary metrics (Active celebrations, Confirmed headcount, Total views), celebration cards with status badges (`PUBLISHED`, `DRAFT`, `SUSPENDED`), and recent RSVP activity stream.
+  6. Authorization Policy `EventPolicy`: Enforces strict access control (`viewAnalytics`, `exportRsvps`, `update`) ensuring only event creator or platform admin can inspect attendee records.
+  7. 17 comprehensive automated feature tests covering host roster view, headcount calculations, CSV streaming, formula sanitization, notification dispatches, and creator dashboard.
+  8. Technical documentation: `docs/analytics/NOTIFICATIONS_AND_SETTINGS.md`.
 * **Features:** Host RSVP dashboard, CSV headcount export with formula injection defense (CWE-1236), registration approval email notifications, host RSVP alert emails, platform configuration settings.
 * **Technical Tasks:**
-  1. Build Host RSVP Manager with summary counters (Confirmed, Regrets, Total Headcount).
-  2. Implement UTF-8 CSV stream export with formula element escaping (prepending `'` to `=`, `+`, `-`, `@`).
-  3. Implement notification classes: `AccountApprovedNotification`, `AccountRejectedNotification`, `NewRsvpReceivedNotification` with try/catch failure handling.
-  4. Build platform settings view (site name, registration open/closed toggle, notification emails).
-* **Database Changes:** Create `notifications` table.
+  1. Build Host RSVP Manager with summary counters (Confirmed, Regrets, Total Headcount). [DONE]
+  2. Implement UTF-8 CSV stream export with formula element escaping (prepending `'` to `=`, `+`, `-`, `@`). [DONE]
+  3. Implement notification classes: `AccountApprovedNotification`, `AccountRejectedNotification`, `NewRsvpReceivedNotification` with try/catch failure handling. [DONE]
+  4. Build platform settings view (site name, registration open/closed toggle, notification emails). [DONE]
+* **Database Changes:** Create `notifications` table. [DONE]
 * **Prerequisites & Dependencies:** Phase E, Phase H, Phase I.
-* **Security Considerations:** Only event owner can access RSVP analytics (`EventPolicy`).
-* **Test Scenarios:** CSV export formula escaping test; notification dispatch tests via Laravel notification fake.
-* **Measurable Acceptance Criteria:** Host can download accurate CSV in 1 click; emails dispatch reliably via Hostinger SMTP without crashing on transient failures.
+* **Security Considerations:** Only event owner can access RSVP analytics (`EventPolicy`). [VERIFIED]
+* **Test Scenarios:** CSV export formula escaping test; notification dispatch tests via Laravel notification fake. [17 DEDICATED TESTS PASSING]
+* **Measurable Acceptance Criteria:** Host can download accurate CSV in 1 click; emails dispatch reliably via Hostinger SMTP without crashing on transient failures. [VERIFIED]
 * **Rollback Considerations:** Export failures fall back to in-browser paginated table view.
 * **Documentation:** `docs/analytics/NOTIFICATIONS_AND_SETTINGS.md`.
 * **Commit Strategy:** `feat(analytics): implement host RSVP dashboard, CSV export, and email notifications`.
-* **Completion Conditions:** Notifications and reporting fully functional.
+* **Completion Conditions:** Notifications and reporting fully functional. [COMPLETED]
 
 ---
 

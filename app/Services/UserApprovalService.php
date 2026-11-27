@@ -37,6 +37,12 @@ class UserApprovalService
             ]
         );
 
+        try {
+            $user->notify(new \App\Notifications\AccountApprovedNotification());
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return $user;
     }
 
@@ -66,6 +72,12 @@ class UserApprovalService
                 'rejection_reason' => $reason,
             ]
         );
+
+        try {
+            $user->notify(new \App\Notifications\AccountRejectedNotification($reason));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return $user;
     }

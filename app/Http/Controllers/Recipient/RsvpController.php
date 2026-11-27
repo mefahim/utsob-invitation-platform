@@ -112,6 +112,15 @@ class RsvpController extends Controller
             return ['rsvp' => $rsvp, 'is_update' => $isUpdate];
         });
 
+        // Safely notify the celebration host without risking transaction abort
+        try {
+            if ($event->user) {
+                $event->user->notify(new \App\Notifications\NewRsvpReceivedNotification($event, $result['rsvp']));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         $message = $result['is_update']
             ? ($attendance === 'attending' 
                 ? __("Your RSVP has been updated! Attending: Yes ({$headcount} guests)")

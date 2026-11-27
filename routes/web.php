@@ -13,11 +13,13 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PublicEventController;
 use App\Http\Controllers\Recipient\CalendarController;
 use App\Http\Controllers\Recipient\GuestbookController;
 use App\Http\Controllers\Recipient\RsvpController;
+use App\Http\Controllers\Studio\HostRsvpController;
 use App\Http\Controllers\Studio\MediaController;
 use App\Http\Controllers\Studio\PublishingController;
 use App\Http\Controllers\Studio\SlugCheckController;
@@ -118,9 +120,7 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'account.approved'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Creation Studio
     Route::get('/studio', function () {
@@ -141,6 +141,10 @@ Route::middleware(['auth', 'account.approved'])->group(function () {
     Route::post('/studio/{event:slug}/publish', [PublishingController::class, 'publish'])->name('studio.publish');
     Route::post('/studio/{event:slug}/unpublish', [PublishingController::class, 'unpublish'])->name('studio.unpublish');
     Route::get('/studio/{event:slug}/share-data', [PublishingController::class, 'shareData'])->name('studio.share-data');
+
+    // Host RSVP Analytics & CSV Export
+    Route::get('/studio/{event:slug}/rsvps', [HostRsvpController::class, 'index'])->name('studio.rsvps.index');
+    Route::get('/studio/{event:slug}/rsvps/export', [HostRsvpController::class, 'exportCsv'])->name('studio.rsvps.export');
 });
 
 /*
