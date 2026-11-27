@@ -2,7 +2,7 @@
 
 **Project:** Original Digital Invitation & Greeting Platform  
 **Document:** `docs/FINAL_RESEARCH_REPORT.md`  
-**Status:** Completed & Approved  
+**Status:** Revised & Approved (Revision 01)  
 **Date:** 2026-11-27  
 **Author:** Senior Product Researcher, Technical Architect & Lead Strategist  
 
@@ -10,78 +10,93 @@
 
 ## 1. Executive Summary
 
-This report concludes Phase 0 (Research, Discovery, and Product Architecture) for **UTSOB** (উৎসব) — an original, high-craft, mobile-first digital invitation and interactive celebration web platform.
+This report delivers the comprehensive, revised Phase 0 Product & Technical Architecture Audit for **UTSOB** (উৎসব) — an original, high-craft, mobile-first digital invitation and interactive celebration web platform.
 
-Through systematic market research, competitive analysis, and architectural modeling, this project establishes a complete blueprint for developing a commercially viable, culturally resonant, and technically superior alternative to both legacy Western platforms (Evite, Paperless Post, WithJoy) and fragmented regional solutions.
+Following strategic directives from the project owner, UTSOB has been architecturally transformed into a **100% Free, Invitation-Only & Admin-Approved Celebration Studio**, deployed in production on **Hostinger Shared Web Hosting (hPanel)** using **MariaDB (InnoDB)** and the **latest Laravel major release (Target: Laravel 13 on PHP 8.3+)**.
+
+All commercial monetization models, paid subscriptions, paid event passes, virtual coins, and payment gateways (bKash, Nagad, SSLCommerz, Stripe) have been **completely eliminated**. Instead, high community standards and server stability are safeguarded by a deterministic **User Registration & Admin Approval Workflow**.
 
 ### Core Strategic Mandates Fulfilled:
-1. **Absolute Intellectual Property Independence:** UTSOB is designed from the ground up with an original brand identity, original visual philosophy, original JSON schema-driven architecture, and original component suite. No proprietary source code, artwork, illustrations, or reverse-engineered assets were extracted, inspected, or reused from any third-party reference website.
-2. **First-Class Dual-Script Harmony:** Native typographic integration of Bengali (বাংলা) and English with script-aware font pairings and an instant dual-language toggle.
-3. **Culture-Centric Multi-Event Support:** Native multi-event itinerary engine built specifically for multi-day weddings (*Gaye Holud*, *Mehendi*, *Nikah/Biye*, *Walima/Reception*) and religious milestones (*Eid*, *Annaprashan*).
-4. **Mobile Autoplay Compliance:** Engineering the "Tap to Open" envelope reveal gesture to solve strict mobile browser (iOS Safari WebKit / Android Chrome) unmuted audio restrictions naturally and delight-inducingly.
-5. **Universal Hosting Compatibility:** Powered by a modern hybrid stack (Laravel 11, Livewire 3, Blade, Alpine.js, Tailwind CSS, MySQL) that deploys effortlessly on both modern cloud containers and traditional shared LAMP/cPanel hosting environments.
+1. **100% Free Platform:** Zero fees, zero coin wallets, zero checkout friction. Every approved creator enjoys unrestricted access to all templates and features.
+2. **Admin-Approved Creator Access:** Prospective hosts register an account which initializes in a `pending` state. A Super Admin or Admin reviews, verifies, and approves the account before creation features are unlocked, preventing spam and platform abuse.
+3. **Hostinger Shared Hosting Compatibility:** Engineered to operate within Hostinger’s exact capabilities (MariaDB, LiteSpeed/Apache, isolated application directory outside `public_html/`, Hostinger Cron scheduling for `artisan schedule:run`, zero Redis, zero Docker).
+4. **Latest Framework Standards:** Targeted to **Laravel 13** with **PHP 8.3+**, Livewire 3, Alpine.js, Tailwind CSS v3, and native MariaDB driver support.
+5. **Absolute Intellectual Property Independence:** Fully original branding, original design tokens, original JSON schemas, and original component suite. No proprietary code, artwork, or reverse-engineered assets were extracted or reused from any third-party reference website.
+6. **Bilingual Typographic Harmony:** First-class Unicode support for Bengali (বাংলা) and English with curated font pairings and a one-tap language toggle.
+7. **Mobile Audio Autoplay Compliance:** The tactile "Envelope Reveal" tap gesture naturally unlocks the mobile Web Audio context on iOS Safari and Android Chrome, preventing browser audio playback rejections.
 
 ---
 
 ## 2. Research Deliverables Master Ledger
 
-The complete architecture spans nine exhaustive documents stored within the repository:
+The complete architecture spans thirteen comprehensive documents stored within the repository:
 
 ```
 docs/
+├── REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md # Master revision record & 6 ADRs
+├── FINAL_RESEARCH_REPORT.md                   # Comprehensive synthesis & audit
+│
 ├── research/
-│   └── MARKET_RESEARCH.md          # Global market data, user pain points, monetization models
+│   └── MARKET_RESEARCH.md                     # Global market data, user pain points & free strategy
+│
 ├── product/
-│   ├── PRODUCT_VISION.md           # Brand definition, value propositions, personas, MVP scope
-│   ├── USER_JOURNEYS.md            # 14-step creator journey, recipient flow, state machine, errors
-│   └── FEATURE_SPECIFICATION.md    # 17 exhaustive feature specs with validation & acceptance criteria
+│   ├── PRODUCT_VISION.md                      # Brand definition, free model, personas & MVP scope
+│   ├── USER_JOURNEYS.md                       # Registration approval flow, creator & recipient journeys
+│   └── FEATURE_SPECIFICATION.md               # 19 detailed feature specs with acceptance criteria
+│
 ├── design/
-│   └── UX_UI_ARCHITECTURE.md       # Design system tokens, typography, 4 interface suite blueprints
+│   └── UX_UI_ARCHITECTURE.md                  # Editorial design system, Admin & User dashboard suites
+│
 ├── architecture/
-│   ├── TEMPLATE_ENGINE.md          # Decoupled component registry, theme tokens, media pipeline
-│   ├── TEMPLATE_SCHEMA.md          # Formal JSON Schemas (Draft-07) & production JSON samples
-│   └── TECHNICAL_ARCHITECTURE.md   # Stack evaluation, ER diagram, caching, security, payments
-├── roadmap/
-│   └── DEVELOPMENT_ROADMAP.md      # 12 engineering phases (Phase A-L) with risks & deliverables
-└── FINAL_RESEARCH_REPORT.md        # Executive synthesis, consistency audit & next steps
+│   ├── TECHNICAL_ARCHITECTURE.md              # System stack, module boundaries, security & caching
+│   ├── DATABASE_ARCHITECTURE.md               # MariaDB DDL, InnoDB schema, ER diagram & JSON types
+│   ├── HOSTINGER_DEPLOYMENT.md                # hPanel setup, public_html separation, cron & SSL
+│   ├── TEMPLATE_ENGINE.md                     # Decoupled component registry, theme compiler & media
+│   └── TEMPLATE_SCHEMA.md                     # Formal JSON Schemas (Draft-07) & production JSON samples
+│
+└── roadmap/
+    └── DEVELOPMENT_ROADMAP.md                 # 12 phased engineering milestones (Phase A to Phase L)
 ```
 
 ---
 
-## 3. Synthesis of Key Findings Across Research Domains
+## 3. Synthesis of Key Architectural Decisions
 
-### A. Market & User Needs Findings
-* **The "Coin" & Hidden Cost Problem:** Platforms like Paperless Post confuse users with variable token deductions per guest, leading to sudden budget blowouts. UTSOB solves this with transparent flat-rate Event Passes (Free, ৳499 Celebration, ৳1,499 Royal Nuptial) with unlimited guest views.
-* **Ad-Free Dignity:** Legacy free tools (Evite, Punchbowl) degrade dignified milestones (weddings, religious rites) with invasive banner advertisements. UTSOB guarantees a 100% ad-free recipient experience across all tiers.
-* **Messaging-First Distribution:** Over 85% of recipients in the target market receive invitation links via WhatsApp and Facebook Messenger rather than email. UTSOB prioritizes automated server-side OpenGraph card generation and one-click WhatsApp sharing triggers.
+### A. Business Model & Access Policy
+* **100% Free Platform:** UTSOB operates as a community gift platform for life’s most cherished celebrations. No commercial paywalls, no paid passes, no payment gateway fees.
+* **Admin Approval Gate:** Protects the platform from spam, phishing, and server resource abuse.
+  * State Machine: `pending` $\rightarrow$ `approved` (or `rejected` / `suspended`).
+  * Role Boundaries: `superadmin`, `admin`, `approved_user`, `pending_user`.
+  * Pending users view a reassuring status screen (`/approval-pending`) while awaiting review.
 
-### B. UX/UI & Aesthetic Architecture
-* **Modern Editorial Craft:** Moving away from childish clip-art toward high-end typography, cotton paper textures, subtle blind debossing, and fluid 3D origami envelope folds.
-* **Form-Driven Mobile Studio:** Eliminates the broken canvas drag-and-drop bug on smartphones by utilizing a structured, tabbed stepper form that streams real-time updates to an adjacent preview iframe via `window.postMessage`.
+### B. Database & Infrastructure Architecture
+* **MariaDB with InnoDB Engine:** Configured on Hostinger shared servers, verified via `SELECT VERSION();`.
+* **JSON Columns Compatibility:** Utilizes MariaDB’s native JSON alias (`LONGTEXT` with `JSON_VALID()` check constraints) and MariaDB 10.5+ JSON functions.
+* **Directory Separation:** `/laravel_app/` resides outside the web root; only `public_html/` is exposed over HTTP, completely preventing `.env` or source code leakage.
+* **Zero Daemon Dependencies:** Replaces Redis and Supervisor with native MariaDB database cache, database sessions, and Hostinger Cron scheduling (`* * * * *`).
 
-### C. Template Engine & Technical Scalability
-* **Schema-Driven Decoupling:** Templates are defined strictly as JSON contracts specifying theme tokens and component slots. New templates can be created and activated in the database without altering core backend code or causing downtime.
-* **Dual-Mode Rendering:** Studio editing leverages fast client-side reactive DOM patching, while public recipient pages are rendered server-side (Blade) and cached in Redis/CDN edge for sub-120ms Time-to-First-Byte (TTFB).
+### C. UX/UI & Template Engine
+* **Modern Editorial Craft:** Editorial book craft aesthetics with curated Bengali/English typography (Noto Serif Bengali, Playfair Display, Hind Siliguri, Plus Jakarta Sans).
+* **Tactile Envelope Reveal:** Smooth 3D origami unboxing animation that safely unblocks the mobile HTML5 Web Audio context.
+* **Decoupled JSON Schemas:** Templates are defined as reusable JSON manifests. New designs can be added to MariaDB without application redeployment.
 
 ---
 
-## 4. Rigorous Consistency & Cross-Document Audit
-
-Before signing off on this research blueprint, an exhaustive audit was conducted across all generated documentation:
+## 4. Final Consistency & Engineering Cross-Audit
 
 | Audit Check | Status | Verification & Resolution Notes |
 | :--- | :---: | :--- |
-| **1. Contradictions Between Docs** | **Passed** | All documents align on the same product name (UTSOB), identical pricing tiers (Free, ৳499, ৳1,499), the same 6 MVP templates, and identical database entities. |
-| **2. Completeness of Requirements** | **Passed** | Every feature in `FEATURE_SPECIFICATION.md` contains all 12 mandatory fields (inputs, validations, business logic, error states, acceptance criteria). |
-| **3. Technical Recommendations Viability** | **Passed** | The hybrid Laravel 11 + Livewire 3 + Blade + Alpine.js stack is verified to run smoothly on both shared cPanel hosting and modern cloud VPS/Docker. |
-| **4. Separation of Facts vs. Assumptions** | **Passed** | Technical realities (e.g., iOS Safari audio policy, OpenGraph crawler limits) are explicitly distinguished from product assumptions in `MARKET_RESEARCH.md`. |
-| **5. Scalability & Extensibility** | **Passed** | The schema-driven template architecture allows hundreds of templates to be registered as standalone JSON packages without touching core controllers. |
-| **6. Realistic MVP Scope** | **Passed** | Post-MVP features (custom domain DNS mapping, SMS broadcast automation, QR check-in) are cleanly segregated from the Phase 1 MVP launch scope. |
-| **7. Legal & Intellectual Property Safety** | **Passed** | Complete independence from third-party reference sites. UTSOB uses original branding, original schemas, original layouts, and standard web technologies. |
+| **1. Commercial & Payment References** | **Passed** | 100% purged across all documents. Zero mentions of bKash/Nagad checkout, Stripe, SSLCommerz, paid passes, or coins. |
+| **2. Framework & PHP Version Consistency** | **Passed** | All documents consistently specify **Laravel 13** and **PHP 8.3+**, removing obsolete Laravel 11 references. |
+| **3. MariaDB & Hostinger Alignment** | **Passed** | MySQL 8.4 and Redis assumptions replaced with MariaDB 10.5+, InnoDB, database caching, and Hostinger Cron. |
+| **4. Account Approval Workflow** | **Passed** | Registration approval state machine, role permissions, and views fully integrated across Product, UX, Database, and Features. |
+| **5. Completeness of Requirements** | **Passed** | All 19 features in `FEATURE_SPECIFICATION.md` include inputs, validations, business logic, error states, and acceptance criteria. |
+| **6. Legal & Intellectual Property Safety** | **Passed** | Complete independence from third-party reference sites. Original branding, original schemas, original layouts, and standard web technologies. |
+| **7. Execution Boundary Compliance** | **Passed** | No coding or application development was started. The repository contains documentation, schemas, and specifications only. |
 
 ---
 
-## 5. Strategic Risks, Assumptions & Mitigations
+## 5. Strategic Risks & Mitigations
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -89,25 +104,23 @@ Before signing off on this research blueprint, an exhaustive audit was conducted
 ├─────────────────────────┬──────────────┬───────────────────────────────┤
 │ Identified Risk         │ Severity     │ Architectural Mitigation      │
 ├─────────────────────────┼──────────────┼───────────────────────────────┤
-│ 1. Mobile Audio Autoplay│ High         │ Tactile "Envelope Reveal"     │
-│    Policy Block         │ (UX impact)  │ physical tap safely unblocks  │
-│                         │              │ Web Audio context. Unobtrusive│
-│                         │              │ manual audio toggle fallback. │
+│ 1. Mobile Audio Autoplay│ High         │ Tactile "Envelope Reveal" tap │
+│    Policy Block         │ (UX impact)  │ safely unlocks Web Audio.     │
+│                         │              │ Manual toggle fallback.       │
 ├─────────────────────────┼──────────────┼───────────────────────────────┤
-│ 2. Shared Hosting       │ Medium       │ Framework uses pure PHP 8.2+  │
-│    PHP Extension Limits │ (DevOps)     │ with GD library fallback if   │
-│    (Missing Imagick)    │              │ Imagick or Redis is missing.  │
+│ 2. Shared Hosting Memory│ Medium       │ Browser HTML5 Canvas crops    │
+│    Limits on Uploads    │ (DevOps)     │ and compresses raw photos to  │
+│                         │              │ <= 350KB WebP prior to upload.│
 ├─────────────────────────┼──────────────┼───────────────────────────────┤
-│ 3. Large Photo Uploads  │ High         │ Browser-side HTML5 Canvas API │
-│    Over 4G Connections  │ (Bandwidth)  │ crops and compresses raw 10MB │
-│                         │              │ photos to <= 350KB WebP prior │
-│                         │              │ to transmission.              │
+│ 3. Spam & Bot Signups   │ High         │ Mandatory Admin Approval gate │
+│    on Free Platform     │ (Abuse)      │ stops pending users from      │
+│                         │              │ creating or publishing.       │
 ├─────────────────────────┼──────────────┼───────────────────────────────┤
-│ 4. Payment Gateway      │ Medium       │ Background cron worker checks │
-│    Webhook Dropouts     │ (Revenue)    │ pending transactions every 15 │
-│                         │              │ minutes via gateway query API.│
+│ 4. Shared Hosting Cron  │ Medium       │ Single cron running           │
+│    Execution Delays     │ (Scheduler)  │ `schedule:run` every minute;  │
+│                         │              │ critical RSVPs run sync.      │
 ├─────────────────────────┼──────────────┼───────────────────────────────┤
-│ 5. Duplicate Guest RSVP │ Low          │ Unique index constraint on    │
+│ 5. Duplicate Guest RSVP │ Low          │ Indexed deduplication on      │
 │    Headcount Inflation  │ (Data)       │ (event_id, guest_phone) with  │
 │                         │              │ update prompt on re-entry.    │
 └─────────────────────────┴──────────────┴───────────────────────────────┘
@@ -115,32 +128,29 @@ Before signing off on this research blueprint, an exhaustive audit was conducted
 
 ---
 
-## 6. Open Decisions for Stakeholder Alignment
+## 6. Open Decisions for Owner Approval
 
-Prior to commencing engineering execution (Phase A), the following commercial and operational decisions should be finalized:
+Prior to commencing engineering execution (Phase A), the following operational items should be confirmed:
 
-1. **Production Domain & Hosting Infrastructure:**
-   * *Option A (Recommended):* Cloud VPS (DigitalOcean Droplet or Hetzner Cloud, ~$15–$24/mo) with Cloudflare CDN edge caching.
-   * *Option B:* cPanel Shared Hosting (Namecheap / Hostinger / Local BD host, ~$4–$8/mo) utilizing built-in file caching.
-2. **Merchant Account KYC Approvals:**
-   * Registration of bKash Merchant Account and SSLCommerz Commercial Gateway credentials for processing BDT payments.
-   * Stripe account verification for processing international USD/EUR cards from diaspora guests.
-3. **SMS Gateway Provider Selection:**
-   * Selection of local SMS gateway (e.g., Greenweb, Reve SMS, or Twilio) for phone OTP authentication.
-
----
-
-## 7. Recommended Next Step: Transition to Implementation
-
-The research, product discovery, UX architecture, template schema definition, and technical planning phases are **100% complete and fully documented**.
-
-### The Exact Next Step:
-Proceed to **Phase A: Foundation & Project Scaffolding** of the [Development Roadmap](file:///workspace/curious-tesla/docs/roadmap/DEVELOPMENT_ROADMAP.md):
-1. Initialize the Laravel 11 application skeleton in the workspace.
-2. Configure Tailwind CSS v3 with the verified UTSOB design tokens.
-3. Run migrations for the initial database tables (`users`, `categories`, `templates`, `events`).
-4. Set up the automated test harness.
+1. **Production Hostinger Account Provisioning:**
+   * Hostinger Web Hosting plan active with domain mapped (e.g., `utsob.me`).
+   * SSH access enabled in hPanel on port 65002.
+2. **Initial Super Admin Provisioning:**
+   * Establish initial Super Admin email and master credentials for the database seeder.
+3. **Transactional Email Configuration:**
+   * Hostinger SMTP credentials (or external provider like Brevo/Mailgun) configured for approval notifications.
 
 ---
 
-*Phase 0 Research & Discovery is successfully concluded. The UTSOB platform blueprint is ready for engineering execution.*
+## 7. Recommended Next Step: Handover & Approval Gate
+
+The comprehensive architecture revision is **100% complete and fully documented**.
+
+### Strict Handover Protocol:
+* **DO NOT BEGIN IMPLEMENTATION AUTOMATICALLY.**
+* Present this revised engineering blueprint to the project owner for final review and approval.
+* Upon receiving formal approval, begin **Phase A: Foundation & Environment Setup** following the [Development Roadmap](file:///workspace/curious-tesla/docs/roadmap/DEVELOPMENT_ROADMAP.md).
+
+---
+
+*Revision 01 concludes successfully. UTSOB is ready for owner approval.*

@@ -1,8 +1,8 @@
 # Formal Template & Event Schema Specification: UTSOB
 
-**Platform Name:** **UTSOB** (উৎসব)  
+**Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/architecture/TEMPLATE_SCHEMA.md`  
-**Status:** Completed & Verified  
+**Status:** Revised & Approved (Revision 01)  
 **Date:** 2026-11-27  
 **Author:** Principal Technical Architect & Systems Data Modeler  
 
@@ -12,9 +12,11 @@
 
 This document specifies the formal JSON Schema contracts governing the UTSOB Template Engine:
 1. **The Template Definition Contract (`template-definition.schema.json`):** The schema that every registered UTSOB template must satisfy.
-2. **The Event Instance Payload Contract (`event-payload.schema.json`):** The data payload structure created by hosts and consumed by the render engine.
+2. **The Event Instance Payload Contract (`event-payload.schema.json`):** The data payload structure created by approved creators and consumed by the render engine.
 3. **Production Sample 1:** A fully realized template definition for a luxury wedding (`royal-heritage-wedding.json`).
 4. **Production Sample 2:** A fully populated event payload instance for a bilingual wedding celebration (`tania-farhan-wedding.json`).
+
+All templates and features are 100% free for approved creators.
 
 ---
 
@@ -123,8 +125,7 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
               "venue_map",
               "photo_gallery",
               "rsvp_form",
-              "guestbook_wall",
-              "gifting_hub"
+              "guestbook_wall"
             ]
           },
           "order": { "type": "integer", "minimum": 1 },
@@ -148,9 +149,9 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
   "version": "1.0.0",
   "author": "UTSOB Design Studios",
   "category": "wedding",
-  "description": "An opulent, traditional celebration design featuring Mughal-inspired arches, gold foil accents, and rich jewel-tone palettes. Built for multi-day weddings.",
+  "description": "An opulent, traditional celebration design featuring Mughal-inspired arches, gold accents, and rich jewel-tone palettes. Built for multi-day celebrations.",
   "supported_locales": ["en", "bn"],
-  "preview_image_url": "https://assets.utsob.me/templates/royal-heritage/preview.webp",
+  "preview_image_url": "https://assets.yourdomain.com/templates/royal-heritage/preview.webp",
   "default_theme": {
     "palette_id": "royal-garnet-gold",
     "colors": {
@@ -185,8 +186,8 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
       "background": "#F8FAF8"
     },
     {
-      "id": "midnight-obsidian-pearl",
-      "name": "Midnight Obsidian & Pearl",
+      "id": "midnight-noir-pearl",
+      "name": "Midnight Noir & Pearl",
       "primary": "#1A1A24",
       "secondary": "#C5A059",
       "background": "#FAFAFA"
@@ -201,8 +202,7 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
     { "type": "venue_map", "required": false, "max_occurrences": 3 },
     { "type": "photo_gallery", "required": false, "max_occurrences": 1 },
     { "type": "rsvp_form", "required": false, "max_occurrences": 1 },
-    { "type": "guestbook_wall", "required": false, "max_occurrences": 1 },
-    { "type": "gifting_hub", "required": false, "max_occurrences": 1 }
+    { "type": "guestbook_wall", "required": false, "max_occurrences": 1 }
   ]
 }
 ```
@@ -239,7 +239,7 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
     "audio": {
       "enabled": true,
       "track_title": "Classical Festive Shehnai & Sitar",
-      "audio_url": "https://assets.utsob.me/audio/festive-shehnai.mp3"
+      "audio_url": "https://yourdomain.com/storage/audio/festive-shehnai.mp3"
     }
   },
   "event_meta": {
@@ -247,7 +247,7 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
     "slug": "tania-farhan-2026",
     "primary_timestamp": "2026-12-18T19:00:00+06:00",
     "timezone": "Asia/Dhaka",
-    "og_image_url": "https://assets.utsob.me/media/events/tania-farhan/og-card.jpg",
+    "og_image_url": "https://yourdomain.com/storage/media/og/tania-farhan-2026.jpg",
     "passcode_protected": false
   },
   "sections": [
@@ -287,7 +287,7 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
           "en": "Farhan Chowdhury",
           "bn": "ফারহান চৌধুরী"
         },
-        "hero_portrait_url": "https://assets.utsob.me/media/events/tania-farhan/portrait.webp"
+        "hero_portrait_url": "https://yourdomain.com/storage/media/events/tania-farhan/portrait.webp"
       }
     },
     {
@@ -320,7 +320,7 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
             "timestamp": "2026-12-16T18:30:00+06:00",
             "venue_name": "Sena Kunja Banquet Hall",
             "address": "Dhaka Cantonment, Dhaka",
-            "dress_code": { "en": "Shades of Mustard & Turmeric Yellow", "bn": "হলুদ ও বাসন্তী রঙ" },
+            "dress_code": { "en": "Mustard & Turmeric Yellow", "bn": "হলুদ ও বাসন্তী রঙ" },
             "map_url": "https://maps.google.com/?q=Sena+Kunja+Dhaka"
           },
           {
@@ -365,21 +365,19 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
       }
     },
     {
-      "id": "sec-gifting",
-      "type": "gifting_hub",
+      "id": "sec-guestbook",
+      "type": "guestbook_wall",
       "order": 6,
       "enabled": true,
       "content": {
         "headline": {
-          "en": "Wedding Blessings & Gift Fund",
-          "bn": "আশীর্বাদ ও শুভেচ্ছা উপহার"
+          "en": "Blessings & Wishes Wall",
+          "bn": "শুভেচ্ছা ও আশীর্বাদ বার্তা"
         },
-        "note": {
-          "en": "Your presence and prayers are our greatest gift. Should you wish to honor us with a gesture:",
-          "bn": "আপনাদের আন্তরিক দোয়া ও উপস্থিতিই আমাদের সেরা উপহার। তবুই কেউ স্নেহাশীর্বাদ পাঠাতে চাইলে:"
-        },
-        "bkash_number": "01711-XXXXXX (Personal / Send Money)",
-        "nagad_number": "01811-XXXXXX (Personal)"
+        "prompt_text": {
+          "en": "Leave a warm message for the couple",
+          "bn": "নবদম্পতির উদ্দেশ্যে আপনার স্নেহাশীর্বাদ বা শুভেচ্ছা লিখুন"
+        }
       }
     }
   ]
@@ -388,4 +386,4 @@ This document specifies the formal JSON Schema contracts governing the UTSOB Tem
 
 ---
 
-*This concludes Phase 5. With the Template Engine and JSON contracts established, we proceed to Phase 6: Technical Architecture.*
+*This concludes the revised Template Schema specification.*

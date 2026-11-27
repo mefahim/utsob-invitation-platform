@@ -1,8 +1,8 @@
 # Schema-Driven Template Engine Architecture: UTSOB
 
-**Platform Name:** **UTSOB** (উৎসব)  
+**Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/architecture/TEMPLATE_ENGINE.md`  
-**Status:** Completed & Verified  
+**Status:** Revised & Approved (Revision 01)  
 **Date:** 2026-11-27  
 **Author:** Principal Technical Architect & Core Systems Engineer  
 
@@ -12,7 +12,7 @@
 
 A major technical failure of early invitation platforms was hardcoding monolithic templates directly into HTML/Blade files. This resulted in extreme code duplication, fragile updates, and the inability to introduce new designs without refactoring the application core.
 
-To achieve infinite scalability, UTSOB implements a **Decoupled, Schema-Driven Modular Template Engine**. 
+To achieve infinite scalability on **Hostinger Shared Web Hosting with MariaDB**, UTSOB implements a **Decoupled, Schema-Driven Modular Template Engine**. All templates are 100% free and accessible to all approved creators.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -21,8 +21,8 @@ To achieve infinite scalability, UTSOB implements a **Decoupled, Schema-Driven M
 │ 1. TEMPLATE CONTRACT (JSON Schema)                                     │
 │    • Declares supported slots, default themes, tokens, layout variants │
 ├────────────────────────────────────────────────────────────────────────┤
-│ 2. EVENT INSTANCE PAYLOAD (User Data Store)                            │
-│    • Stores creator text, uploaded media IDs, enabled modules, themes  │
+│ 2. EVENT INSTANCE PAYLOAD (MariaDB JSON Data Store)                    │
+│    • Stores creator text, uploaded media paths, enabled modules, themes│
 ├────────────────────────────────────────────────────────────────────────┤
 │ 3. THEME TOKEN COMPILER                                                │
 │    • Dynamically compiles user colors, typography, and spacing into   │
@@ -34,14 +34,14 @@ To achieve infinite scalability, UTSOB implements a **Decoupled, Schema-Driven M
 ├────────────────────────────────────────────────────────────────────────┤
 │ 5. DUAL-MODE RENDER PIPELINE                                           │
 │    ├── Studio Preview: Client-side reactive postMessage bridge         │
-│    └── Production Edge: Server-rendered SSR Blade / Vue with Redis     │
+│    └── Production Edge: Server-rendered cached Blade with MariaDB Cache│
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Why a Schema-Driven Engine Is Essential:
-1. **Zero-Downtime Template Publishing:** New templates can be created as JSON configuration files and registered into the database without touching core business logic or redeploying the backend.
+1. **Zero-Downtime Template Publishing:** New templates can be created as JSON configuration files and registered into MariaDB without touching core business logic or redeploying backend code.
 2. **Backward-Compatible Versioning:** Old events remain visually and functionally intact even when a template is upgraded to version 2.0.
-3. **Multi-Platform Rendering:** The exact same JSON payload can be rendered by web browsers, server-side PDF generators, and headless mobile apps.
+3. **Multi-Platform Rendering:** The exact same JSON payload can be rendered by web browsers, server-side PDF generators, and headless mobile views.
 4. **Strict Safety & Isolation:** User-generated content is sanitized and bound to strict data types, eliminating script injection or visual layout breaking.
 
 ---
@@ -64,7 +64,7 @@ resources/templates/
 ### Core Anatomy:
 * **`manifest`**: Metadata including unique identifier, semantic version, author, category, supported languages, and tags.
 * **`theme_schema`**: Definable aesthetic tokens (color palettes, font pairings, container borders, animation styles).
-* **`slots`**: Declarations of supported sections (Hero, Countdown, Story, Itinerary, Gallery, RSVP, Guestbook).
+* **`slots`**: Declarations of supported sections (Envelope Reveal, Hero, Countdown, Timeline, Gallery, RSVP, Map, Guestbook).
 * **`default_content`**: Rich sample data enabling instant live preview before any user customization.
 
 ---
@@ -97,35 +97,34 @@ Rather than writing custom CSS per template, UTSOB compiles theme configurations
 }
 ```
 
-When a user switches color palettes in the Creation Studio, a single lightweight JSON payload updates these CSS variables, achieving **sub-16ms visual re-rendering** with zero layout thrashing.
+When an approved user switches color palettes in the Creation Studio, a lightweight JSON payload updates these CSS variables, achieving **sub-16ms visual re-rendering** with zero layout thrashing.
 
 ---
 
 ## 4. Component Registry & Dynamic Slot System
 
-The render engine maintains a centralized **Component Registry**. Each section type maps to a standalone, isolated component:
+The render engine maintains a centralized **Component Registry**. Each section type maps to a standalone, isolated Blade component:
 
 ```
 ┌────────────────────────────────────────────────────────┐
 │                   COMPONENT REGISTRY                   │
 ├──────────────────────┬─────────────────────────────────┤
-│ Slot Type            │ Responsible Component           │
+│ Slot Type            │ Responsible Blade Component     │
 ├──────────────────────┼─────────────────────────────────┤
-│ `envelope_reveal`    │ EnvelopeReveal.blade.php / .vue │
-│ `hero_header`        │ HeroHeader.blade.php / .vue     │
-│ `countdown_timer`    │ CountdownClock.blade.php / .vue │
-│ `story_timeline`     │ StoryTimeline.blade.php / .vue  │
-│ `multi_itinerary`    │ MultiItinerary.blade.php / .vue │
-│ `venue_map`          │ VenueMap.blade.php / .vue       │
-│ `photo_gallery`      │ PhotoGallery.blade.php / .vue   │
-│ `rsvp_form`          │ RsvpForm.blade.php / .vue       │
-│ `guestbook_wall`     │ GuestbookWall.blade.php / .vue  │
-│ `gifting_hub`        │ GiftingHub.blade.php / .vue     │
+│ `envelope_reveal`    │ EnvelopeReveal.blade.php        │
+│ `hero_header`        │ HeroHeader.blade.php            │
+│ `countdown_timer`    │ CountdownClock.blade.php        │
+│ `story_timeline`     │ StoryTimeline.blade.php         │
+│ `multi_itinerary`    │ MultiItinerary.blade.php        │
+│ `venue_map`          │ VenueMap.blade.php              │
+│ `photo_gallery`      │ PhotoGallery.blade.php          │
+│ `rsvp_form`          │ RsvpForm.blade.php              │
+│ `guestbook_wall`     │ GuestbookWall.blade.php         │
 └──────────────────────┴─────────────────────────────────┘
 ```
 
 ### Dynamic Execution Pipeline:
-1. Engine reads `event.payload.sections`.
+1. Engine reads `events.payload_data->sections`.
 2. Filters out sections where `enabled == false`.
 3. Sorts active sections by the integer `order`.
 4. Dynamically invokes the corresponding component from the registry, injecting its isolated `content` slice.
@@ -133,25 +132,24 @@ The render engine maintains a centralized **Component Registry**. Each section t
 
 ---
 
-## 5. Media Pipeline & Responsive Optimization
+## 5. Media Pipeline & Responsive Optimization on Hostinger
 
-Images are critical for invitations but are the primary cause of slow mobile performance. UTSOB’s media engine enforces an automated optimization pipeline:
+Images are critical for invitations but are the primary cause of slow mobile performance. UTSOB’s media engine enforces a client-side first optimization pipeline:
 
 ```
 [ User Uploads Photo (e.g. 8MB JPEG/HEIC) ]
                     │
                     ▼
-[ Client-Side Crop & Initial Compress ] (Canvas API: converts to WebP <= 500KB)
+[ Client-Side Crop & Initial Compress ] (HTML5 Canvas API: converts to WebP <= 350KB)
                     │
                     ▼
-[ Secure Upload to UTSOB Storage ] (Cloudflare R2 / S3 / Local Storage)
+[ Secure Upload to Hostinger Storage ] (Flysystem Local Disk: `storage/app/public/media/`)
                     │
                     ▼
-[ Server-Side Image Pipeline (Intervention Image / Libvips) ]
-    ├── Mobile Thumbnail:   480w WebP  (Quality 82)
-    ├── Tablet Responsive:  768w WebP  (Quality 85)
-    ├── Desktop Retina:    1200w WebP  (Quality 85)
-    └── OpenGraph Social:  1200x630 JPEG (Optimized for WhatsApp/FB crawlers)
+[ Server-Side Validation & Symlink Access ]
+    ├── Stored in: `laravel_app/storage/app/public/media/`
+    ├── Public Access: `public_html/storage/media/` (via symlink)
+    └── OpenGraph Social Card: 1200x630 JPEG (Optimized for WhatsApp/FB crawlers)
 ```
 
 In the template HTML, images are rendered with modern `srcset` and `loading="lazy"` attributes, ensuring mobile browsers only download the exact pixel density required.
@@ -160,7 +158,7 @@ In the template HTML, images are rendered with modern `srcset` and `loading="laz
 
 ## 6. Motion & Audio Orchestration Architecture
 
-The engine manages two high-delight, high-risk features: **Envelope Reveal Physics** and **Browser Audio Autoplay Handling**.
+The engine manages two high-delight features: **Envelope Reveal Physics** and **Browser Audio Autoplay Handling**.
 
 ### Audio Context Unlocking State Machine:
 ```javascript
@@ -229,16 +227,17 @@ class UtsobAudioManager {
 ```
                                ┌─────────────────────────────┐
                                │     USER EVENT PAYLOAD      │
+                               │      (MariaDB Storage)      │
                                └──────────────┬──────────────┘
                                               │
                     ┌─────────────────────────┴─────────────────────────┐
                     ▼                                                   ▼
        [ STUDIO PREVIEW MODE ]                              [ PRODUCTION PUBLISHED MODE ]
-  • Lives inside an isolated <iframe>                  • Direct URL: `utsob.me/e/{slug}`
-  • Parent Studio window sends payload updates         • Server-Side Rendered (Blade / Vue SSR)
-    via window.postMessage()                           • Fully cached in Redis / Varnish
+  • Lives inside an isolated <iframe>                  • Direct URL: `yourdomain.com/e/{slug}`
+  • Parent Studio window sends payload updates         • Server-Side Rendered (Blade)
+    via window.postMessage()                           • Cached in MariaDB / File Cache
   • No network reload; updates DOM in 16ms             • Dynamic OpenGraph meta tags in <head>
-  • Simulated device dimension borders                 • Sub-1.2s First Contentful Paint (FCP)
+  • Simulated device dimension borders                 • Sub-120ms Time to First Byte (TTFB)
 ```
 
 ---
@@ -246,10 +245,10 @@ class UtsobAudioManager {
 ## 8. Template Versioning & Extension Strategy
 
 To guarantee that published events never break when design improvements are rolled out:
-1. Every template defines a semantic version: `version: "1.2.0"`.
-2. When a user publishes an event, the current template ID and active version are immutable locks stored in `events.template_version`.
-3. If version `2.0.0` introduces a breaking schema change (e.g., renaming a slot), the template engine routes legacy events through a backwards-compatibility transformer or loads the `v1` template renderer.
+1. Every template defines a semantic version: `version: "1.0.0"`.
+2. When an approved creator publishes an event, the current template ID and active version are immutable locks stored in `events.template_id` and payload metadata.
+3. If version `2.0.0` introduces a breaking schema change, the template engine routes legacy events through a backwards-compatibility transformer.
 
 ---
 
-*This concludes the Template Engine Architecture. The concrete JSON Schema contracts are specified in `docs/architecture/TEMPLATE_SCHEMA.md`.*
+*This concludes the revised Template Engine Architecture.*

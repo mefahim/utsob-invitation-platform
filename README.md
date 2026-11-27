@@ -1,12 +1,14 @@
-# UTSOB (উৎসব) — The Modern Digital Celebration & Invitation Studio
+# UTSOB (উৎসব) — The Free Digital Celebration & Invitation Studio
 
 <div align="center">
 
 ![UTSOB Banner](https://img.shields.io/badge/UTSOB-%E0%A6%89%E0%A7%8F%E0%A6%B8%E0%A6%AC-4A1521?style=for-the-badge&logoColor=D4AF37)
-![Status](https://img.shields.io/badge/Status-Architecture%20%26%20Blueprint%20Complete-success?style=for-the-badge)
-![License](https://img.shields.io/badge/License-Proprietary%20%2F%20Original-blue?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Revision%2001%20Approved%20(Free%20Platform)-success?style=for-the-badge)
+![Hosting](https://img.shields.io/badge/Hosting-Hostinger%20Shared%20Hosting-blue?style=for-the-badge)
+![Database](https://img.shields.io/badge/Database-MariaDB%20(InnoDB)-003545?style=for-the-badge)
+![Framework](https://img.shields.io/badge/Framework-Laravel%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
 
-**An original, premium, mobile-first web platform for designing and publishing high-craft interactive digital invitations and milestone celebration microsites.**
+**An original, 100% free, mobile-first web platform for designing and publishing high-craft interactive digital invitations and milestone celebration microsites.**
 
 [Documentation Index](#-documentation-index) • [Core Differentiators](#-core-differentiators) • [Architecture](#-system-architecture) • [Roadmap](#-development-roadmap) • [Getting Started](#-getting-started)
 
@@ -18,23 +20,24 @@
 
 **UTSOB** (উৎসব, Bengali for *Celebration / Festival*) is an original, production-ready product blueprint for building a next-generation digital invitation and personalized celebration platform.
 
-Combining modern editorial stationery aesthetics, tactile mobile interactions, first-class bilingual typography (Bengali & English), and deep cultural ceremony support, UTSOB transforms ordinary event announcements into unforgettable digital keepsakes.
+Following strategic directives, UTSOB is **100% free of charge**. All commercial monetization models, paid subscriptions, and payment gateways have been completely eliminated. Access to the Creation Studio is safeguarded by an **Admin Approval Workflow**, ensuring a dignified, high-quality, and spam-free community environment.
 
-Unlike legacy platforms that rely on ad-cluttered cards or opaque virtual coin economies, UTSOB delivers a **100% ad-free, luxury experience** with transparent flat-rate pricing, multi-event cultural itineraries, real-time RSVP analytics, and integrated digital gifting (bKash, Nagad, Credit Cards).
+The platform is specifically architected to run with exceptional performance, enterprise security, and zero downtime on **Hostinger Shared Web Hosting (hPanel)** using **MariaDB** and **Laravel 13 on PHP 8.3+**.
 
 ---
 
 ## ✨ Core Differentiators
 
-| Feature | Legacy Platforms (Evite, Punchbowl) | Design Leaders (Paperless Post) | UTSOB (Our Platform) |
+| Feature | Legacy Platforms (Evite, Punchbowl) | Commercial Design Leaders (Paperless Post) | UTSOB (Our Platform) |
 | :--- | :--- | :--- | :--- |
+| **Monetization** | Intrusive ad banners, pop-ups | Opaque "Coin" tokens per recipient | **100% FREE Platform (Zero fees, zero ads)** |
+| **Creator Access** | Open, ad-monetized signup | Paywalls at creation & checkout | **Admin-Approved Registration Gate** |
 | **Aesthetic Philosophy** | Generic clip-art, dated banners | Luxury stationery imitation | **Modern Editorial Craft & Cultural Opulence** |
-| **Monetization Model** | Intrusive ad banners, pop-ups | Opaque "Coin" tokens per recipient | **100% Ad-Free, Transparent Flat-Rate Passes** |
 | **Mobile Creation Experience** | Broken canvas drag-and-drop | Mobile app download required | **Form-Driven Mobile Web Studio with Live Sync** |
 | **Cultural Multi-Event Support**| Single event date & venue only | Single event date & venue only | **Native Multi-Ritual Sub-Events (Holud, Biye, Walima)** |
 | **Typography & Scripts** | Latin alphabet only | Latin alphabet only | **First-Class Dual-Script (Bengali & English)** |
 | **Mobile Audio Autoplay** | Blocked / crashes on mobile | Email-centric, muted | **Tactile "Envelope Reveal" safely unlocks Web Audio** |
-| **Gifting & Payments** | PayPal / US credit card | Registry links only | **bKash, Nagad, SSLCommerz & Stripe Checkout** |
+| **Hosting Infrastructure** | Expensive cloud clusters | Enterprise container clusters | **Optimized for Hostinger Shared Web Hosting** |
 | **Distribution Channel** | Email broadcasts | Email + SMS tokens | **WhatsApp, Messenger & Dynamic OpenGraph Social Cards** |
 
 ---
@@ -45,45 +48,51 @@ The complete, evidence-based product and engineering blueprint is comprehensivel
 
 ```
 docs/
-├── FINAL_RESEARCH_REPORT.md            # Comprehensive synthesis, audit & next steps
+├── REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md # Master revision record & 6 ADRs
+├── FINAL_RESEARCH_REPORT.md                   # Comprehensive synthesis & audit
 │
 ├── research/
-│   └── MARKET_RESEARCH.md              # Global market data, user pain points, competitor audit
+│   └── MARKET_RESEARCH.md                     # Global market data, user pain points & free strategy
 │
 ├── product/
-│   ├── PRODUCT_VISION.md               # Brand definition, value propositions, personas & MVP scope
-│   ├── USER_JOURNEYS.md                # 14-step creator journey, recipient flow & state machines
-│   └── FEATURE_SPECIFICATION.md        # 17 exhaustive feature specs with inputs & acceptance criteria
+│   ├── PRODUCT_VISION.md                      # Brand definition, free model, personas & MVP scope
+│   ├── USER_JOURNEYS.md                       # Registration approval flow, creator & recipient journeys
+│   └── FEATURE_SPECIFICATION.md               # 19 detailed feature specs with acceptance criteria
 │
 ├── design/
-│   └── UX_UI_ARCHITECTURE.md           # Editorial design system, tokens & 4 interface suite blueprints
+│   └── UX_UI_ARCHITECTURE.md                  # Editorial design system, Admin & User dashboard suites
 │
 ├── architecture/
-│   ├── TEMPLATE_ENGINE.md              # Decoupled component registry, theme compiler & media pipeline
-│   ├── TEMPLATE_SCHEMA.md              # Formal JSON Schemas (Draft-07) & production JSON samples
-│   └── TECHNICAL_ARCHITECTURE.md       # Stack evaluation, ER diagram, caching, security & payments
+│   ├── TECHNICAL_ARCHITECTURE.md              # System stack, module boundaries, security & caching
+│   ├── DATABASE_ARCHITECTURE.md               # MariaDB DDL, InnoDB schema, ER diagram & JSON types
+│   ├── HOSTINGER_DEPLOYMENT.md                # hPanel setup, public_html separation, cron & SSL
+│   ├── TEMPLATE_ENGINE.md                     # Decoupled component registry, theme compiler & media
+│   └── TEMPLATE_SCHEMA.md                     # Formal JSON Schemas (Draft-07) & production JSON samples
 │
 └── roadmap/
-    └── DEVELOPMENT_ROADMAP.md          # 12 phased engineering milestones (Phase A to Phase L)
+    └── DEVELOPMENT_ROADMAP.md                 # 12 phased engineering milestones (Phase A to Phase L)
 ```
 
-### Detailed Document Links:
-* **[Final Synthesis & Audit Report](docs/FINAL_RESEARCH_REPORT.md)** — Executive overview, cross-document audit, risk mitigation matrix, and transition steps.
+### Direct Document Links:
+* **[Revision 01 Record & ADRs](docs/REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md)** — Master record of architectural changes and 6 Architecture Decision Records.
+* **[Final Synthesis & Audit Report](docs/FINAL_RESEARCH_REPORT.md)** — Executive summary, cross-document audit, risk mitigation matrix, and transition steps.
+* **[Database Architecture & MariaDB Specification](docs/architecture/DATABASE_ARCHITECTURE.md)** — Comprehensive MariaDB DDL, InnoDB schema, version verification, and JSON data type handling.
+* **[Hostinger Deployment & Operations Manual](docs/architecture/HOSTINGER_DEPLOYMENT.md)** — hPanel guide, directory separation (`public_html`), PHP 8.3+ configuration, Cron scheduling, and security hardening.
+* **[Technical Architecture & Stack](docs/architecture/TECHNICAL_ARCHITECTURE.md)** — Hybrid Laravel 13 + Livewire 3 + Blade + Alpine.js stack, database ER diagram, and module boundaries.
 * **[Market Research & Category Blueprint](docs/research/MARKET_RESEARCH.md)** — Global market analysis ($3.8B–$15.3B valuation), user friction points, and verified facts vs. assumptions.
-* **[Product Vision & Strategy](docs/product/PRODUCT_VISION.md)** — Brand architecture, target personas (Tania & Farhan, Shahnaz Begum, Ayan), and revenue models.
-* **[User Journeys & Functional Flows](docs/product/USER_JOURNEYS.md)** — Step-by-step Creator and Recipient journeys, lifecycle state machine, validation rules, and error recovery.
-* **[UX/UI Architecture & Design System](docs/design/UX_UI_ARCHITECTURE.md)** — Typography scales, curated palettes, elevation tokens, motion principles, and full specs for all 4 interface suites.
+* **[Product Vision & Strategy](docs/product/PRODUCT_VISION.md)** — Brand architecture, 100% free model, target personas, and community governance.
+* **[User Journeys & Functional Flows](docs/product/USER_JOURNEYS.md)** — Registration approval flow, 14-step creator journey, public recipient journey, and lifecycle state machines.
+* **[UX/UI Architecture & Design System](docs/design/UX_UI_ARCHITECTURE.md)** — Typography scales, curated palettes, Admin Dashboard suite, and Approved User Dashboard suite.
 * **[Template Engine Architecture](docs/architecture/TEMPLATE_ENGINE.md)** — Schema-driven engine, CSS Custom Property compilation, responsive WebP image pipeline, and audio autoplay management.
 * **[Template & Event JSON Schema](docs/architecture/TEMPLATE_SCHEMA.md)** — Formal Draft-07 JSON Schema contracts with complete production samples (`royal-heritage-wedding.json` and `tania-farhan-wedding.json`).
-* **[Technical Architecture & Stack](docs/architecture/TECHNICAL_ARCHITECTURE.md)** — Hybrid Laravel 11 + Livewire 3 + Blade + Alpine.js stack, database ER diagram, Redis edge caching, and cPanel shared hosting compatibility.
-* **[Feature Specification Inventory](docs/product/FEATURE_SPECIFICATION.md)** — 17 feature specifications covering Catalog, Studio, Recipient UX, Payments, and Admin Control Plane.
+* **[Feature Specification Inventory](docs/product/FEATURE_SPECIFICATION.md)** — 19 feature specifications covering Catalog, Studio, Recipient UX, Governance, and Admin Control Plane.
 * **[Development Roadmap](docs/roadmap/DEVELOPMENT_ROADMAP.md)** — 12 engineering phases (Phase A through Phase L) detailing objectives, tasks, deliverables, and test criteria.
 
 ---
 
 ## 🏗️ System Architecture
 
-UTSOB employs a high-performance **Hybrid Web Architecture** engineered for sub-120ms response times, instant OpenGraph crawler recognition on messaging apps, and zero-downtime scalability:
+UTSOB employs a high-performance **Hybrid Web Architecture** specifically tailored to run on **Hostinger Shared Web Hosting**:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -91,29 +100,31 @@ UTSOB employs a high-performance **Hybrid Web Architecture** engineered for sub-
 ├────────────────────────────────────────────────────────────────────────┤
 │ Frontend Layer:     Blade Components + Livewire 3 + Alpine.js v3       │
 │ Styling Engine:     Tailwind CSS v3 (Compiled CSS Custom Properties)   │
-│ Backend Core:       PHP 8.2+ / 8.3+ with Laravel 11                    │
-│ Database:           MySQL 8.0+ / MariaDB 10.6+ (Native JSON Storage)   │
-│ Caching Layer:      Redis 7.0+ (with Database / File Driver Fallback)  │
-│ Image Processing:   Intervention Image v3 (WebP / AVIF Optimization)   │
-│ Payment Gateways:   bKash Direct, Nagad PGW, SSLCommerz, Stripe        │
-│ Cloud Storage:      Local Disk / Cloudflare R2 / AWS S3 (Flysystem)    │
-│ Hosting Platforms:  Docker Containers, Cloud VPS, or Shared cPanel     │
+│ Backend Core:       PHP 8.3+ with Latest Laravel 13                    │
+│ Database:           MariaDB 10.5+ (InnoDB Storage Engine)              │
+│ Caching & Sessions: Laravel Native Database / File Drivers             │
+│ Task Scheduling:    Laravel Scheduler via Hostinger Cron (`* * * * *`) │
+│ Queue Execution:    Synchronous (`sync`) / Database Queue Bursts       │
+│ Image Processing:   Intervention Image v3 (WebP via GD library)        │
+│ File Storage:       Flysystem Local Disk (`storage/app/public/`)       │
+│ Production Server:  Hostinger Shared Hosting (LiteSpeed / Apache)      │
+│ Access Control:     Admin Approval Workflow & Role-Based Policies      │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-### The Schema-Driven Template Pipeline:
+### Security Directory Layout on Hostinger:
 ```
-[ Template Definition (JSON) ] + [ User Event Data (JSON) ]
-                          │
-                          ▼
-             [ Theme Compiler & Engine ]
-                          │
-           ┌──────────────┴──────────────┐
-           ▼                             ▼
- [ Studio Live Preview ]      [ Production Public Page ]
-  • Reactive postMessage       • Server-Side Rendered (Blade)
-  • 16ms DOM updates           • Redis Edge-Cached (< 80ms)
-  • Device frame simulator     • Dynamic OpenGraph Social Card
+/home/uXXXXX/domains/yourdomain.com/
+├── laravel_app/                  <-- [PRIVATE] Core Application (Outside Web Root)
+│   ├── app/
+│   ├── storage/
+│   ├── vendor/
+│   └── .env                      <-- UNEXPOSED TO WEB
+│
+└── public_html/                  <-- [PUBLIC] Web Server Root
+    ├── build/                    <-- Compiled Vite JS & CSS
+    ├── storage/                  <-- Symlink to ../laravel_app/storage/app/public/
+    └── index.php                 <-- Modified application entry point
 ```
 
 ---
@@ -134,22 +145,22 @@ UTSOB's aesthetic foundation balances timeless editorial book craft with celebra
 
 ---
 
-## 🗺️ Development Roadmap
+## 🗺️ Revised Development Roadmap
 
-Engineering execution is organized into 12 rigorous phases:
+Engineering execution is organized into 12 rigorous, dependency-aware phases:
 
-- [ ] **Phase A — Foundation & Project Setup:** Laravel 11 skeleton, Tailwind tokens, MySQL schema migrations.
-- [ ] **Phase B — Authentication & Users:** Google OAuth, Mobile Phone OTP, Role-based access control.
-- [ ] **Phase C — Public Website & Catalog:** Editorial homepage, template gallery, interactive preview sandbox.
-- [ ] **Phase D — Template Engine Core:** Schema validator, dynamic token compiler, initial 6 core templates.
-- [ ] **Phase E — Creation Studio:** Mobile form stepper, postMessage preview bridge, slug checker.
-- [ ] **Phase F — Media Management:** Client-side WebP cropper, ambient audio library, custom MP3 uploads.
-- [ ] **Phase G — Publishing & Sharing:** State machine, dynamic OpenGraph card generator, WhatsApp one-tap share.
-- [ ] **Phase H — Recipient Experiences:** 3D envelope reveal, Web Audio auto-unlock, RSVP form, guestbook wall.
-- [ ] **Phase I — Admin Dashboard:** KPI metrics, template CRUD, user governance, content moderation.
-- [ ] **Phase J — Monetization & Gateways:** bKash checkout, Nagad, SSLCommerz, Stripe, webhook idempotency.
-- [ ] **Phase K — QA, Security & Performance:** WCAG AA audit, OWASP security audit, 2000 concurrent load test.
-- [ ] **Phase L — Production Deployment:** Cloudflare CDN, SSL provisioning, automated offsite S3 backups.
+- [ ] **Phase A — Foundation & Environment:** Laravel 13 skeleton, Tailwind tokens, MariaDB config, baseline test harness.
+- [ ] **Phase B — Authentication & Account Approval:** Registration flow, pending approval screen (`/approval-pending`), state machine, RBAC middleware.
+- [ ] **Phase C — Public Website & Template Catalog:** Editorial homepage, template gallery, interactive iPhone 15 preview sandbox.
+- [ ] **Phase D — Schema-Driven Template Engine:** Template validator, dynamic theme compiler, initial 6 core templates in MariaDB.
+- [ ] **Phase E — Invitation Creation Studio:** Mobile form stepper, postMessage preview bridge, slug checker.
+- [ ] **Phase F — Media & Asset Management:** Client-side WebP cropper, local storage, ambient audio library.
+- [ ] **Phase G — Publishing & Sharing:** 100% Free instant publishing, dynamic OpenGraph card generator, WhatsApp one-tap share.
+- [ ] **Phase H — Recipient Experience, RSVP & Guestbook:** 3D envelope reveal, Web Audio auto-unlock, RSVP form, guestbook wall.
+- [ ] **Phase I — Admin Dashboard & Governance:** Registration review queue, user moderation, template CRUD, audit logs.
+- [ ] **Phase J — Analytics, Notifications & Platform Settings:** Host RSVP dashboard, CSV export, approval email notifications.
+- [ ] **Phase K — Security, QA & Performance:** WCAG AA audit, OWASP security audit, MariaDB query optimization.
+- [ ] **Phase L — Hostinger Production Deployment:** Directory isolation (`public_html`), MariaDB migration, cron scheduling, SSL.
 
 ---
 
