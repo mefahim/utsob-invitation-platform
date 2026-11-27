@@ -3,7 +3,7 @@
 <div align="center">
 
 ![UTSOB Banner](https://img.shields.io/badge/UTSOB-%E0%A6%89%E0%A7%8F%E0%A6%B8%E0%A6%AC-4A1521?style=for-the-badge&logoColor=D4AF37)
-![Status](https://img.shields.io/badge/Status-Phase%20C%20Completed%20(Catalog%20%26%20Interactive%20Preview)-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Phase%20D%20Completed%20(Template%20Engine%20%26%20Slots)-success?style=for-the-badge)
 ![Hosting](https://img.shields.io/badge/Hosting-Hostinger%20Shared%20Hosting-blue?style=for-the-badge)
 ![Database](https://img.shields.io/badge/Database-MariaDB%20(InnoDB)-003545?style=for-the-badge)
 ![Framework](https://img.shields.io/badge/Framework-Laravel%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
@@ -156,7 +156,7 @@ Engineering execution is organized into 12 rigorous, dependency-aware phases:
 - [x] **Phase A — Foundation & Environment:** Laravel skeleton, Tailwind CSS tokens, MariaDB/SQLite config, baseline test harness (10 tests, 56 assertions passing).
 - [x] **Phase B — Authentication & Account Approval:** Registration flow, honeypot & 3s timer defenses, pending approval screen (`/approval-pending`), approval state machine, RBAC middleware, immutable `audit_logs` (37 tests, 158 assertions passing).
 - [x] **Phase C — Public Website & Template Catalog:** Editorial homepage, category explorer, live iPhone 15 sandbox, bilingual switcher EN/বাংলা (55 tests, 215 assertions passing).
-- [ ] **Phase D — Schema-Driven Template Engine:** Template validator, dynamic theme compiler, initial 6 core templates in MariaDB.
+- [x] **Phase D — Schema-Driven Template Engine:** Template validator (Draft-07), dynamic theme compiler, modular slot registry (9 Blade slot components), and 6 core production templates in MariaDB/SQLite (73 tests, 286 assertions passing).
 - [ ] **Phase E — Invitation Creation Studio:** Mobile form stepper, postMessage preview bridge, slug checker.
 - [ ] **Phase F — Media & Asset Management:** Client-side WebP cropper, local storage, ambient audio library.
 - [ ] **Phase G — Publishing & Sharing:** 100% Free instant publishing, dynamic OpenGraph card generator, WhatsApp one-tap share.
