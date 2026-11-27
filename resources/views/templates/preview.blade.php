@@ -35,7 +35,7 @@
                     {{ __('Personalize This Design') }} →
                 </a>
             @else
-                <a href="{{ route('dashboard') }}"
+                <a href="{{ route('studio.create', ['template' => $template->slug]) }}"
                    class="px-5 py-2.5 rounded-xl text-xs font-semibold text-utsob-gold bg-utsob-garnet hover:bg-utsob-garnet-dark border border-utsob-gold/40 shadow transition">
                     {{ __('Personalize This Design') }} →
                 </a>

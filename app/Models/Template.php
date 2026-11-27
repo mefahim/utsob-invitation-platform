@@ -65,4 +65,12 @@ class Template extends Model
     {
         return $query->where('is_active', true);
     }
+
+    /**
+     * Events using this template.
+     */
+    public function events(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Event::class);
+    }
 }

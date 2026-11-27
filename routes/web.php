@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Studio\SlugCheckController;
+use App\Http\Controllers\Studio\StudioController;
 use App\Http\Controllers\TemplateCatalogController;
 use App\Http\Controllers\TemplatePreviewController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +26,9 @@ Route::get('/lang/{locale}', function (string $locale) {
     }
     return back();
 })->name('lang.switch');
+
+// Slug check endpoint
+Route::get('/api/slugs/check', [SlugCheckController::class, 'check'])->name('api.slugs.check');
 
 // Template Discovery & Preview
 Route::get('/templates', [TemplateCatalogController::class, 'index'])->name('templates.index');
@@ -94,9 +99,15 @@ Route::middleware(['auth', 'account.approved'])->group(function () {
         return view('dashboard');
     })->name('dashboard');
 
+    // Creation Studio
     Route::get('/studio', function () {
         return redirect()->route('dashboard');
     })->name('studio');
+
+    Route::get('/studio/create', [StudioController::class, 'create'])->name('studio.create');
+    Route::get('/studio/{event:slug}', [StudioController::class, 'edit'])->name('studio.edit');
+    Route::post('/studio/{event:slug}/autosave', [StudioController::class, 'autosave'])->name('studio.autosave');
+    Route::get('/studio/{event:slug}/preview-frame', [StudioController::class, 'previewFrame'])->name('studio.preview-frame');
 });
 
 /*

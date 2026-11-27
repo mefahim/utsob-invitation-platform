@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
+
+class Event extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'user_id',
+        'template_id',
+        'slug',
+        'title',
+        'primary_date',
+        'timezone',
+        'status',
+        'payload_data',
+        'passcode_hash',
+        'og_image_url',
+        'view_count',
+        'published_at',
+        'expires_at',
+    ];
+
+    protected $casts = [
+        'payload_data' => 'array',
+        'primary_date' => 'datetime',
+        'published_at' => 'datetime',
+        'expires_at' => 'datetime',
+        'view_count' => 'integer',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(Template::class);
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === 'draft';
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'published';
+    }
+
+    public static function generateUniqueSlug(string $title): string
+    {
+        $base = Str::slug($title);
+        if (empty($base)) {
+            $base = 'celebration';
+        }
+        $slug = $base;
+        $counter = 1;
+
+        while (static::where('slug', $slug)->exists()) {
+            $slug = "{$base}-" . Str::lower(Str::random(4));
+            if ($counter++ > 10) {
+                $slug = "{$base}-" . time();
+                break;
+            }
+        }
+
+        return $slug;
+    }
+}
