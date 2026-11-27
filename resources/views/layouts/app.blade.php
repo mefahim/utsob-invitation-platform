@@ -18,11 +18,16 @@
 </head>
 <body class="bg-utsob-cream text-utsob-noir font-body antialiased min-h-screen flex flex-col selection:bg-utsob-gold selection:text-utsob-garnet-dark">
 
+    <!-- Accessible Skip to Content Link -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-utsob-garnet focus:text-utsob-gold focus:rounded-xl focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-utsob-gold">
+        {{ __('Skip to main content') }}
+    </a>
+
     <!-- Header Navigation -->
-    <header class="w-full border-b border-utsob-gold/20 bg-utsob-cream/95 backdrop-blur sticky top-0 z-50">
+    <header role="banner" class="w-full border-b border-utsob-gold/20 bg-utsob-cream/95 backdrop-blur sticky top-0 z-50">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <a href="{{ url('/') }}" class="flex items-center gap-3 group">
-                <span class="w-10 h-10 rounded-full bg-utsob-garnet text-utsob-gold flex items-center justify-center font-display font-bold text-xl shadow-md border border-utsob-gold/30 group-hover:scale-105 transition-transform">
+            <a href="{{ url('/') }}" class="flex items-center gap-3 group" aria-label="UTSOB Home">
+                <span class="w-10 h-10 rounded-full bg-utsob-garnet text-utsob-gold flex items-center justify-center font-display font-bold text-xl shadow-md border border-utsob-gold/30 group-hover:scale-105 transition-transform" aria-hidden="true">
                     উ
                 </span>
                 <div class="flex flex-col">
@@ -33,18 +38,20 @@
                 </div>
             </a>
 
-            <nav class="flex items-center gap-3 sm:gap-5">
+            <nav aria-label="{{ __('Main navigation') }}" class="flex items-center gap-3 sm:gap-5">
                 <a href="{{ route('templates.index') }}" class="text-xs sm:text-sm font-medium text-utsob-noir/80 hover:text-utsob-garnet transition-colors">
                     {{ __('Templates') }}
                 </a>
 
                 <!-- Language Toggle Switcher -->
-                <div class="inline-flex items-center rounded-full bg-utsob-gold/20 p-0.5 border border-utsob-gold/40 text-[11px] font-semibold shadow-inner">
+                <div role="group" aria-label="{{ __('Language switcher') }}" class="inline-flex items-center rounded-full bg-utsob-gold/20 p-0.5 border border-utsob-gold/40 text-[11px] font-semibold shadow-inner">
                     <a href="{{ route('lang.switch', 'en') }}"
+                       aria-label="Switch to English"
                        class="px-2 py-0.5 rounded-full transition {{ app()->getLocale() === 'en' ? 'bg-utsob-garnet text-utsob-gold shadow-sm' : 'text-utsob-noir/70 hover:text-utsob-garnet' }}">
                         EN
                     </a>
                     <a href="{{ route('lang.switch', 'bn') }}"
+                       aria-label="বাংলা ভাষায় পরিবর্তন করুন"
                        class="px-2 py-0.5 rounded-full transition {{ app()->getLocale() === 'bn' ? 'bg-utsob-garnet text-utsob-gold shadow-sm' : 'text-utsob-noir/70 hover:text-utsob-garnet' }}">
                         বাংলা
                     </a>
@@ -86,13 +93,13 @@
     </header>
 
     <!-- Main Content Slot -->
-    <main class="flex-grow">
+    <main id="main-content" role="main" tabindex="-1" class="flex-grow focus:outline-none">
         @yield('content')
         {{ $slot ?? '' }}
     </main>
 
     <!-- Footer -->
-    <footer class="w-full border-t border-utsob-gold/20 bg-utsob-garnet-dark text-utsob-cream/80 py-12">
+    <footer role="contentinfo" class="w-full border-t border-utsob-gold/20 bg-utsob-garnet-dark text-utsob-cream/80 py-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center gap-4">
             <div class="flex items-center gap-2 text-utsob-gold font-display text-xl font-semibold">
                 <span>UTSOB</span>

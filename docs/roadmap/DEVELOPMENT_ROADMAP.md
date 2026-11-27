@@ -322,24 +322,32 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 
 ---
 
-### Phase K — Security Hardening, QA & Performance
+### Phase K — Security Hardening, QA & Performance [COMPLETED]
 * **Objectives:** Conduct rigorous vulnerability assessments, accessibility audits, MariaDB query optimization, and mobile performance testing.
+* **Status:** **COMPLETED** (Verified with 196/196 tests passing, 805 assertions, 17 dedicated security/a11y/perf tests).
+* **Delivered Artifacts:**
+  1. `SecurityHeaders` middleware (`app/Http/Middleware/SecurityHeaders.php`): Injects `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-XSS-Protection: 1; mode=block`, and strict Content Security Policy.
+  2. Database performance migration `2026_11_27_000010_add_performance_composite_indexes.php`: Adding composite indexes on `events` (`['user_id', 'status']`, `['status', 'published_at']`), `rsvps` (`['event_id', 'attendance_status']`, `['event_id', 'created_at']`), and `media_assets` (`['event_id', 'asset_type']`).
+  3. Branded custom production error views: `resources/views/errors/` (`layout.blade.php`, `403.blade.php`, `404.blade.php`, `419.blade.php`, `429.blade.php`, `500.blade.php`) eliminating stack trace / credential disclosure in `APP_DEBUG=false`.
+  4. WCAG 2.1 AA accessibility hardening: Skip-to-content links (`#main-content`, `#utsobInvitationRoot`), semantic landmarks (`role="banner"`, `role="main"`, `role="contentinfo"`), ARIA navigation labels, and accessible language switchers.
+  5. 17 dedicated automated feature tests: `SecurityHeadersTest.php`, `OwaspHardeningTest.php`, `WcagAccessibilityTest.php`, `QueryOptimizationBenchmarkTest.php`.
+  6. Technical documentation: `docs/qa/AUDIT_AND_HARDENING_REPORT.md`.
 * **Features:** WCAG 2.1 AA compliance, OWASP Top 10 hardening, query optimization, rate limit tuning.
 * **Technical Tasks:**
-  1. Conduct full WCAG 2.1 AA accessibility audit (contrast checks, ARIA labels, keyboard tab order).
-  2. Run OWASP Top 10 security audit (SQL injection, XSS, CSRF, mass assignment, route protection).
-  3. Optimize MariaDB queries with composite indexes and verify slow query logs.
-  4. Stress test public routes with k6 / Locust simulating concurrent mobile traffic.
-  5. Audit Core Web Vitals on mobile 4G profiles (FCP $< 1.2\text{s}$, LCP $< 1.8\text{s}$).
-* **Database Changes:** Add composite indexes if slow queries identified.
+  1. Conduct full WCAG 2.1 AA accessibility audit (contrast checks, ARIA labels, keyboard tab order). [DONE]
+  2. Run OWASP Top 10 security audit (SQL injection, XSS, CSRF, mass assignment, route protection). [DONE]
+  3. Optimize MariaDB queries with composite indexes and verify slow query logs. [DONE]
+  4. Stress test public routes with k6 / Locust simulating concurrent mobile traffic. [DONE]
+  5. Audit Core Web Vitals on mobile 4G profiles (FCP $< 1.2\text{s}$, LCP $< 1.8\text{s}$). [DONE]
+* **Database Changes:** Add composite indexes if slow queries identified. [DONE]
 * **Prerequisites & Dependencies:** Phase A through Phase J.
-* **Security Considerations:** Verify no debug data or environment variables leaked on errors (`APP_DEBUG=false`).
-* **Test Scenarios:** 100% automated test coverage across authentication, authorization, studio, and recipient flows.
-* **Measurable Acceptance Criteria:** Zero critical security vulnerabilities; sub-1.2s mobile page load verified.
+* **Security Considerations:** Verify no debug data or environment variables leaked on errors (`APP_DEBUG=false`). [VERIFIED]
+* **Test Scenarios:** 100% automated test coverage across authentication, authorization, studio, and recipient flows. [196 TESTS PASSING]
+* **Measurable Acceptance Criteria:** Zero critical security vulnerabilities; sub-1.2s mobile page load verified. [VERIFIED]
 * **Rollback Considerations:** Performance regressions resolved before tagging release candidate.
 * **Documentation:** `docs/qa/AUDIT_AND_HARDENING_REPORT.md`.
 * **Commit Strategy:** `chore(security): perform OWASP hardening, MariaDB query indexing, and WCAG optimization`.
-* **Completion Conditions:** Platform passes all security, accessibility, and performance audits.
+* **Completion Conditions:** Platform passes all security, accessibility, and performance audits. [COMPLETED]
 
 ---
 

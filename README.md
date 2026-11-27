@@ -3,7 +3,7 @@
 <div align="center">
 
 ![UTSOB Banner](https://img.shields.io/badge/UTSOB-%E0%A6%89%E0%A7%8F%E0%A6%B8%E0%A6%AC-4A1521?style=for-the-badge&logoColor=D4AF37)
-![Status](https://img.shields.io/badge/Status-Phase%20J%20Completed%20(Analytics%2C%20Notifications%20%26%20Settings)-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Phase%20K%20Completed%20(Security%20Hardening%2C%20QA%20%26%20Performance)-success?style=for-the-badge)
 ![Hosting](https://img.shields.io/badge/Hosting-Hostinger%20Shared%20Hosting-blue?style=for-the-badge)
 ![Database](https://img.shields.io/badge/Database-MariaDB%20(InnoDB)-003545?style=for-the-badge)
 ![Framework](https://img.shields.io/badge/Framework-Laravel%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
@@ -94,6 +94,7 @@ docs/
 * **[Recipient Experience & RSVP Architecture](docs/recipient/EXPERIENCE.md)** — 3D origami envelope reveal, Web Audio auto-unlock, live countdown, interactive RSVP deduplication, and guestbook wall.
 * **[Administration & Governance Architecture](docs/admin/GOVERNANCE.md)** — TOTP MFA gate, user review queue, session invalidation, event moderation, template CRUD, and immutable audit logs.
 * **[Analytics, Notifications & Platform Settings](docs/analytics/NOTIFICATIONS_AND_SETTINGS.md)** — Host RSVP manager, CSV streaming with formula injection protection (CWE-1236), email alerts, and live creator metrics.
+* **[Security Hardening, QA & Performance](docs/qa/AUDIT_AND_HARDENING_REPORT.md)** — OWASP Top 10 hardening, security headers, custom error pages, WCAG 2.1 AA accessibility, and MariaDB composite indexing.
 * **[Development Roadmap](docs/roadmap/DEVELOPMENT_ROADMAP.md)** — 12 engineering phases (Phase A through Phase L) detailing objectives, prerequisites, acceptance criteria, rollback plans, and exit criteria.
 
 ---
@@ -167,7 +168,7 @@ Engineering execution is organized into 12 rigorous, dependency-aware phases:
 - [x] **Phase H — Recipient Experience, RSVP & Guestbook:** 3D origami envelope reveal, Web Audio auto-unlock on wax seal break, live dual-script countdown clock, interactive RSVP form with E.164 deduplication, celebratory confetti, XSS-sanitized guestbook wall, and one-tap calendar sync (138 tests, 544 assertions passing).
 - [x] **Phase I — Admin Dashboard & Governance:** TOTP MFA gate, KPI overview dashboard, registration review queue, user moderation with session purge, celebration moderation, template/category CRUD, platform settings, and immutable audit logs (162 tests, 631 assertions passing).
 - [x] **Phase J — Analytics, Notifications & Platform Settings:** Host RSVP dashboard, CSV export with formula injection defense (CWE-1236), registration & RSVP email notifications, live creator metrics (179 tests, 722 assertions passing).
-- [ ] **Phase K — Security, QA & Performance:** WCAG AA audit, OWASP security audit, MariaDB query optimization.
+- [x] **Phase K — Security Hardening, QA & Performance:** OWASP Top 10 hardening, security headers, custom error pages, WCAG 2.1 AA accessibility, MariaDB composite indexing (196 tests, 805 assertions passing).
 - [ ] **Phase L — Hostinger Production Deployment:** Directory isolation (`public_html`), MariaDB migration, cron scheduling, SSL.
 
 ---

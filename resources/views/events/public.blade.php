@@ -39,6 +39,11 @@
     </style>
 </head>
 <body class="bg-utsob-cream text-utsob-noir font-body antialiased min-h-screen flex flex-col selection:bg-utsob-gold selection:text-utsob-garnet-dark">
+    <!-- Accessible Skip to Content Link -->
+    <a href="#utsobInvitationRoot" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-utsob-garnet focus:text-utsob-gold focus:rounded-xl focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-utsob-gold">
+        {{ __('Skip to invitation content') }}
+    </a>
+
     <script>window.utsobEventSlug = "{{ $event->slug }}";</script>
 
     @if(!empty($audioUrl))
@@ -73,7 +78,7 @@
     @endif
 
     <!-- Main Invitation Microsite Canvas -->
-    <main class="flex-grow w-full relative">
+    <main id="main-content" role="main" tabindex="-1" class="flex-grow w-full relative focus:outline-none">
         <div id="utsobInvitationRoot" class="w-full">
             {!! $renderedHtml !!}
         </div>
