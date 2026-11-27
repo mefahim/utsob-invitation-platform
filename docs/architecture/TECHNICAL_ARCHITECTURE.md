@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/architecture/TECHNICAL_ARCHITECTURE.md`  
-**Status:** Revised & Approved (Revision 01)  
+**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Chief Technology Officer & Principal Systems Architect  
 
@@ -14,15 +14,18 @@ UTSOB is architected as an original, high-performance, resilient web application
 
 Following the strategic transition to a **100% Free Platform with Admin-Approved User Access**, all commercial monetization layers, payment gateways (bKash, Nagad, SSLCommerz, Stripe), and external daemon dependencies (Redis, Supervisor, Docker) have been entirely removed.
 
-### Technology Stack Comparison & Selection:
+### Official Dependency Compatibility Matrix:
 
-| Architectural Dimension | Option 1: Headless Jamstack (Laravel REST API + Next.js) | Option 2: Full Inertia.js (Laravel + Vue 3 SPA) | Option 3: Modern Hybrid (Laravel 13 + Livewire 3 + Blade + Alpine.js) [SELECTED] |
-| :--- | :--- | :--- | :--- |
-| **SEO & OpenGraph Rendering** | Complex; requires separate Node.js SSR daemon. | Requires Node SSR server for WhatsApp crawler tags. | **Native & Instant:** Blade renders pure HTML `<meta>` tags instantly for WhatsApp/Facebook. |
-| **Hostinger Shared Hosting Compatibility** | Incompatible with shared hosting (requires Node process). | Difficult on shared hosting; requires custom Node runner. | **100% Compatible:** Runs out of the box on PHP 8.3+ with Apache/LiteSpeed web servers. |
-| **Mobile Studio Interactivity** | High (React client-side state). | High (Vue reactive store). | **High & Low Complexity:** Livewire 3 + Alpine.js delivers seamless reactivity without build lock-in. |
-| **Recipient Page TTFB & Speed** | Moderate (~400–600ms due to multi-hop API SSR). | Moderate (~500ms initial payload). | **Blazing Fast (< 120ms TTFB):** Pure server-rendered cached Blade + lightweight Alpine.js. |
-| **Operational & Maintenance Cost** | High ($50–$150/mo minimum for dual-tier hosting). | Moderate ($30–$80/mo). | **Zero Additional Infrastructure Cost:** Runs directly on standard Hostinger Web Hosting. |
+| Package / Component | Version Constraint | PHP Requirement | Official Reference | Verification Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **`laravel/framework`** | `^13.0` | `^8.3 \| ^8.4 \| ^8.5` | [laravel/framework 13.x Releases](https://github.com/laravel/docs/blob/13.x/releases.md) | **Verified Compatible** |
+| **`php`** | `8.3.x` / `8.4.x` | Hostinger CLI & FPM | Hostinger hPanel PHP Selector | **Verified Available** |
+| **`livewire/livewire`** | `^3.5` | `^8.1 \| ^8.2 \| ^8.3 \| ^8.4` | [Packagist: livewire/livewire](https://packagist.org/packages/livewire/livewire) | **Verified Compatible** |
+| **`alpinejs`** | `^3.14` | Client-Side JS | Included inside Livewire 3 / npm | **Verified Compatible** |
+| **`tailwindcss`** | `^3.4` / `^4.0` | Node.js (Build-time) | Vite `@tailwindcss/vite` | **Verified Compatible** |
+| **`intervention/image`**| `^3.7` | `^8.1 \| ^8.2 \| ^8.3` | Ext-GD or Ext-Imagick | **Verified Compatible** |
+| **`pestphp/pest`** | `^3.0` | `^8.2 \| ^8.3` | `phpunit/phpunit: ^11.0` | **Verified Compatible** |
+| **`mariadb`** | `10.5+` | Hostinger RDBMS | PDO MySQL Driver | **Verified Supported** |
 
 ---
 
@@ -37,9 +40,9 @@ Following the strategic transition to a **100% Free Platform with Admin-Approved
 │ Cache & Sessions:   Laravel Native Database / File Drivers             │
 │ Frontend Framework: Blade Templates + Livewire 3 + Alpine.js v3        │
 │ Styling Engine:     Tailwind CSS v3 (Compiled CSS custom properties)   │
-│ Image Processing:   Intervention Image v3 (WebP / AVIF via GD library) │
+│ Image Processing:   Intervention Image v3 (WebP Primary, AVIF Optional)│
 │ Task Scheduler:     Laravel Scheduler via Hostinger Cron (`* * * * *`) │
-│ Queue Driver:       `sync` (Synchronous) / `database` queue fallback   │
+│ Queue Driver:       `sync` (Synchronous) / `database` queue bursts     │
 │ File Storage:       Flysystem Local Disk (`storage/app/public/`)       │
 │ Production Server:  Hostinger Shared Hosting (LiteSpeed / Apache)      │
 │ Access Control:     Admin Approval Workflow & Role-Based Policies      │
@@ -69,7 +72,7 @@ erDiagram
         string email UK
         string phone UK
         string password
-        string role "superadmin | admin | approved_user | pending_user"
+        string role "superadmin | admin | creator"
         string approval_status "pending | approved | rejected | suspended"
         text rejection_reason
         timestamp approved_at
@@ -185,7 +188,7 @@ erDiagram
 
 ## 4. User Registration & Admin Approval State Machine
 
-To protect the platform against automated abuse while maintaining free access, all user registrations follow a deterministic state machine:
+All user registrations follow a deterministic state machine:
 
 ```mermaid
 stateDiagram-v2
@@ -203,93 +206,66 @@ stateDiagram-v2
 
 | User Role | Status | Can Access Studio | Can Publish | Can Access Admin | Permitted Actions |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`pending_user`** | `pending` | No | No | No | View Account Pending Approval screen (`/approval-pending`). |
-| **`pending_user`** | `rejected`| No | No | No | View Rejection notice and contact support. |
-| **`approved_user`**| `approved`| **Yes** | **Yes** | No | Browse templates, create drafts, upload photos, publish events, view RSVPs. |
-| **`approved_user`**| `suspended`| No | No | No | View Suspension notice with administrative reasoning. |
+| **`creator`** | `pending` | No | No | No | View Account Pending Approval screen (`/approval-pending`). |
+| **`creator`** | `rejected`| No | No | No | View Rejection notice and contact support. |
+| **`creator`** | `approved`| **Yes** | **Yes** | No | Browse templates, create drafts, upload photos, publish events, view RSVPs. |
+| **`creator`** | `suspended`| No | No | No | View Suspension notice with administrative reasoning. |
 | **`admin`** | `approved`| **Yes** | **Yes** | **Yes** | Approve/reject registrations, moderate events, view activity logs. |
 | **`superadmin`** | `approved`| **Yes** | **Yes** | **Yes** | Full platform governance, user management, template CRUD, system settings. |
 
 ---
 
-## 5. Domain Modules & Boundary Isolation
+## 5. Zero-Daemon Database Queue Execution Architecture
 
-The backend architecture is structured into modular domains within Laravel:
+Because Hostinger Shared Hosting prohibits running long-running daemons (Supervisor, Horizon, Docker), UTSOB implements a **Burst-Execution Database Queue Worker** triggered via the master Cron:
 
 ```
-app/
-├── Modules/
-│   ├── Auth/                 # Registration, Login, Pending Approval Screen
-│   │   ├── Controllers/RegisteredUserController.php
-│   │   ├── Middleware/EnsureAccountApproved.php
-│   │   └── Events/UserRegisteredEvent.php
-│   ├── Catalog/              # Categories, Template Registry, Schema Validator
-│   │   ├── Models/Template.php
-│   │   └── Services/TemplateSchemaValidator.php
-│   ├── Studio/               # Event Customizer, Livewire Stepper, Auto-Save
-│   │   ├── Livewire/StudioEditor.php
-│   │   └── Services/EventPayloadCompiler.php
-│   ├── Publishing/           # Slug Resolution, OpenGraph Generator, Cache Warmer
-│   │   ├── Controllers/PublicEventController.php
-│   │   ├── Services/OpenGraphGenerator.php
-│   │   └── Middleware/ResolveEventSlug.php
-│   ├── Engagement/           # RSVP Handler, Guestbook Moderation, Calendar ICS
-│   │   ├── Controllers/RsvpController.php
-│   │   └── Services/CalendarIcsGenerator.php
-│   ├── Media/                # Client-Side Crop Receiver, WebP Resizer, Local Disk
-│   │   └── Services/MediaOptimizer.php
-│   └── Admin/                # Back-Office Governance, User Approval, Moderation
-│       ├── Controllers/AdminDashboardController.php
-│       ├── Controllers/UserApprovalController.php
-│       └── Middleware/EnsureSuperAdmin.php
+[ Hostinger Cron (Every Minute: * * * * *) ]
+                     │
+                     ▼
+       [ artisan schedule:run ]
+                     │
+                     ▼
+[ routes/console.php: Scheduled Worker Command ]
+Schedule::command('queue:work database --stop-when-empty --max-time=50 --memory=128 --tries=3 --timeout=30')
+        ->everyMinute()
+        ->withoutOverlapping(10);
 ```
+
+* **Execution:** Drains pending jobs and immediately terminates once empty.
+* **Timeout & Retries:** Individual jobs timeout at 30s. Failed jobs retry up to 3 times with exponential backoff (`[15, 60, 300]`).
+* **Dead-Letter Handling:** After 3 failures, job moves to `failed_jobs` and triggers an admin alert.
 
 ---
 
-## 6. Publishing Lifecycle on Free Platform
+## 6. Comprehensive Security Architecture
 
-When an approved creator clicks "Publish":
-
-```
-[ Approved Host Taps "Publish" ]
-                │
-                ▼
-[ 1. Pre-Flight Validation ]
-     • Ensures required fields (Date, Venue, Title) are valid
-     • Checks custom slug availability in MariaDB
-                │
-                ▼
-[ 2. Atomic Database Transaction ]
-     • Updates event.status = 'published'
-     • Sets published_at = now(), expires_at = now() + 1 year
-                │
-                ▼
-[ 3. OpenGraph Social Card Generation ]
-     • Composes 1200x630 JPEG with couple portrait and template frame
-     • Saves to `storage/app/public/media/og/{slug}.jpg`
-                │
-                ▼
-[ 4. Instant URL Activation & Sharing ]
-     • Direct URL `yourdomain.com/e/{slug}` goes live immediately
-     • Accessible to public guests without requiring recipient registration
-     • WhatsApp & Messenger share sheet populated with pre-formatted invite
-```
+1. **Registration Abuse Defense:** Hidden honeypot fields (`hp_account_val`), 3-second minimum submission timing verification, and IP rate limiting (`throttle:5,60`).
+2. **Signed Email Verification:** Uses Laravel `MustVerifyEmail`. Accounts flagged as unverified in the admin queue until the link is confirmed.
+3. **Admin MFA / TOTP Protection:** Time-Based One-Time Password (TOTP) two-factor authentication required for all `admin` and `superadmin` logins before accessing `/admin`.
+4. **Immediate Session Invalidation:** When an admin suspends a user, `DB::table('sessions')->where('user_id', $user->id)->delete()` is executed atomically, terminating the user's active session immediately.
+5. **CSV Injection Defense (CWE-1236):** Prepends single quote `'` to text cells starting with `=`, `+`, `-`, `@`, `\t`, `\r` during CSV exports.
+6. **Upload Magic Byte Verification:** Verifies file headers via PHP `finfo`, re-encodes images through GD/Imagick to strip EXIF GPS data, and disables PHP execution in storage directories.
+7. **Immutable Audit Logs:** Model overrides `update()` and `delete()` to disallow modification.
 
 ---
 
-## 7. Security Architecture & Threat Mitigation
+## 7. Realistic Image Processing Pipeline
 
-1. **Self-Modification Defense:**
-   * Users can never alter their own `role` or `approval_status`. The `approval_status` field is protected in Eloquent via mass-assignment guards (`$guarded = ['id', 'role', 'approval_status']`).
-2. **Directory Isolation on Hostinger:**
-   * All PHP application source files, `.env`, and private storage live outside `public_html/`. The web server physically cannot serve source files or credentials.
-3. **CSRF & XSS Protection:**
-   * Standard Laravel CSRF tokens on all POST/PUT/DELETE routes.
-   * Template content is escaped via Blade (`{{ $content }}`). Raw HTML is strictly disallowed in guest inputs.
-4. **Rate Limiting:**
-   * Public RSVP submissions throttled to 10 per minute per IP (`throttle:10,1`).
-   * Registration requests throttled to 5 per hour per IP.
+* **Primary Format:** **WebP** (universal mobile and browser support).
+* **Conditional Format:** **AVIF** (utilized only if Hostinger's GD or Imagick library advertises active `libavif` support; otherwise transparently falls back to WebP).
+* **Realistic File Budgets:**
+  * Target: **300KB to 800KB** per responsive variant.
+  * Maximum raw upload limit: **5MB** per image.
+  * Responsive sizes generated: Thumbnail ($480\text{w}$), Full Screen ($1200\text{w}$), OpenGraph Card ($1200\times 630\text{px}$).
 
 ---
 
-*This concludes the revised Technical Architecture. Refer to `docs/architecture/DATABASE_ARCHITECTURE.md` and `docs/architecture/HOSTINGER_DEPLOYMENT.md` for specific implementation guidelines.*
+<div align="center">
+
+### Current Milestone Status:
+**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+
+*(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
+
+</div>

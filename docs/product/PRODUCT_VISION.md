@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — *The Free Digital Celebration & Invitation Studio*  
 **Document:** `docs/product/PRODUCT_VISION.md`  
-**Status:** Revised & Approved (Revision 01)  
+**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Senior Product Strategist & Product Discovery Lead  
 
@@ -10,7 +10,7 @@
 
 ## 1. Executive Product Definition
 
-**UTSOB** is an original, 100% free, mobile-first web platform that empowers approved hosts, couples, families, and organizations to design, personalize, and publish exquisite interactive digital invitations and milestone celebration microsites.
+**UTSOB** is an original, 100% free, mobile-first web platform that empowers approved creators, couples, families, and organizations to design, personalize, and publish exquisite interactive digital invitations and milestone celebration microsites.
 
 Combining high-editorial typography, purposeful animations, native dual-language (Bengali & English) typesetting, and deep cultural ceremony support, UTSOB transforms ordinary event announcements into unforgettable digital keepsakes.
 
@@ -22,7 +22,7 @@ Unlike commercial platforms that charge per guest or clutter invitations with co
 
 > **"Celebrate with Elegance: High-Craft, 100% Free Digital Invitations for Life’s Most Cherished Milestones."**
 
-### For Approved Hosts:
+### For Approved Creators:
 * **Completely Free Access:** Zero fees, zero hidden paid passes, zero watermark penalties. Every approved user enjoys full access to all templates and features.
 * **Effortless Mobile Creation:** Design breathtaking, animated invitation pages in under 5 minutes right from a smartphone without fiddling with complex canvas editors.
 * **Cultural Authenticity:** Celebrate traditional rituals with native multi-event timelines (*Gaye Holud*, *Mehendi*, *Biye*, *Bou Bhat*, *Annaprashan*) and authentic Bengali/English bilingual typography.
@@ -102,14 +102,14 @@ UTSOB organizes celebration experiences into 10 distinct, carefully tailored cat
 ## 6. MVP vs. Future Phase Feature Matrix
 
 ### Phase 1: Minimum Viable Product (MVP)
-The revised MVP delivers a complete, delight-inducing, secure end-to-end loop:
+The validated MVP delivers a complete, delight-inducing, secure end-to-end loop:
 
 1. **Public Website & Discovery:**
    * Editorial Homepage showcasing live interactive demos.
    * Categorized Template Gallery with real-time mobile preview iframe.
    * Dual-language navigation (Bengali & English UI).
 2. **Account Registration & Admin Approval Workflow:**
-   * User registration with immediate `pending` status.
+   * User registration with honeypot, submission timer, signed email verification, and immediate `pending` status.
    * Account Pending Approval screen (`/approval-pending`) preventing unauthorized creation.
    * Super Admin review interface to Approve, Reject, or Suspend users with reason logging.
 3. **Schema-Driven Template Engine:**
@@ -117,9 +117,9 @@ The revised MVP delivers a complete, delight-inducing, secure end-to-end loop:
    * Tokenized CSS themes (color palettes, font pairings, decorative borders).
    * Responsive section components: Envelope Reveal, Hero, Countdown, Multi-Event Itinerary, Venue Map, RSVP, Guestbook.
 4. **Mobile Creation Studio:**
-   * Accessible to approved users only.
+   * Accessible to approved users only (`role = 'creator'`, `approval_status = 'approved'`).
    * Step-by-step mobile form editor (Basics, Schedule, Venues, Photos, Audio, Settings).
-   * Client-side image upload with automatic cropping and WebP optimization.
+   * Client-side image upload with automatic cropping and WebP optimization (target 300KB–800KB).
    * Built-in royalty-free ambient audio library + custom MP3 upload.
    * Real-time synchronized preview bridge.
 5. **Publishing & Sharing Engine:**
@@ -133,14 +133,14 @@ The revised MVP delivers a complete, delight-inducing, secure end-to-end loop:
    * Dynamic countdown clock.
    * Google Maps directions button.
    * Add to Google Calendar / Apple iCal (.ics).
-   * Interactive RSVP form with instant headcount tracking.
+   * Interactive RSVP form with deduplication and instant headcount tracking.
    * Public or private Guestbook wish submission.
 7. **Approved User Dashboard:**
    * Personal event management (drafts, published, past).
    * Real-time RSVP summary (Attending, Declined, Headcount, Dietary Notes).
-   * Export RSVP and Guestbook messages to CSV.
+   * Export RSVP and Guestbook messages to CSV with formula injection defense.
 8. **Administration Control Plane:**
-   * Superadmin dashboard: pending registration queue, approved/rejected/suspended user management, content moderation, template management, audit logs.
+   * Superadmin dashboard: pending registration queue, approved/rejected/suspended user management, content moderation, template management, append-only audit logs.
 
 ### Phase 2: Post-MVP Enhancements
 * **SMS & WhatsApp Automated Broadcasting:** Integrating Twilio or local SMS gateways for scheduled guest reminders and RSVP follow-ups.
@@ -151,23 +151,20 @@ The revised MVP delivers a complete, delight-inducing, secure end-to-end loop:
 
 ## 7. Cost Structure & Platform Sustainability
 
-Because UTSOB is offered completely free of charge, its operational sustainability relies on **extreme architectural efficiency**:
+Because UTSOB is offered completely free of charge, its operational sustainability relies on **architectural efficiency**:
 
-* **Hostinger Shared Web Hosting:** The application operates within the low fixed monthly cost of a standard Hostinger shared hosting plan (~$3–$8/month).
+* **Hostinger Shared Web Hosting:** The application operates within the low fixed monthly cost of a standard Hostinger shared hosting plan.
 * **Zero External Daemon Overhead:** Eliminating Redis, Docker, and persistent background workers eliminates expensive cloud infrastructure costs.
 * **Client-Side Optimization:** Compressing images to WebP in the user's browser before upload ensures minimal server CPU and storage consumption.
 * **Database Caching:** Standard MariaDB caching and session tables handle all caching needs without external server subscriptions.
 
 ---
 
-## 8. Strategic Success Metrics (KPIs)
+<div align="center">
 
-1. **Admin Approval Turnaround Time:** Target $< 12\text{ hours}$ from registration to approval notification.
-2. **Viral K-Factor (Sharing Multiplier):** Target $\ge 1.4$. Every published event generates new registration requests from guests inspired by the "Made with UTSOB" link.
-3. **Mobile Studio Completion Rate:** Over 70% of approved creators who start an invitation reach the publish step.
-4. **Recipient Page Load Speed:** 95th percentile mobile page load time $< 1.2\text{ seconds}$ on 4G mobile connections.
-5. **RSVP Response Conversion:** At least 50% of recipients opening an invitation submit an RSVP within 48 hours.
+### Current Milestone Status:
+**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
 
----
+*(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 
-*This concludes the revised Product Vision. Next, review `docs/product/USER_JOURNEYS.md` for the updated registration and approval flows.*
+</div>

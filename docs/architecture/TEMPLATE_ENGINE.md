@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/architecture/TEMPLATE_ENGINE.md`  
-**Status:** Revised & Approved (Revision 01)  
+**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Principal Technical Architect & Core Systems Engineer  
 
@@ -132,27 +132,30 @@ The render engine maintains a centralized **Component Registry**. Each section t
 
 ---
 
-## 5. Media Pipeline & Responsive Optimization on Hostinger
+## 5. Media Pipeline & Realistic Image Optimization on Hostinger
 
-Images are critical for invitations but are the primary cause of slow mobile performance. UTSOB’s media engine enforces a client-side first optimization pipeline:
-
-```
-[ User Uploads Photo (e.g. 8MB JPEG/HEIC) ]
-                    │
-                    ▼
-[ Client-Side Crop & Initial Compress ] (HTML5 Canvas API: converts to WebP <= 350KB)
-                    │
-                    ▼
-[ Secure Upload to Hostinger Storage ] (Flysystem Local Disk: `storage/app/public/media/`)
-                    │
-                    ▼
-[ Server-Side Validation & Symlink Access ]
-    ├── Stored in: `laravel_app/storage/app/public/media/`
-    ├── Public Access: `public_html/storage/media/` (via symlink)
-    └── OpenGraph Social Card: 1200x630 JPEG (Optimized for WhatsApp/FB crawlers)
-```
-
-In the template HTML, images are rendered with modern `srcset` and `loading="lazy"` attributes, ensuring mobile browsers only download the exact pixel density required.
+* **Primary Target:** **WebP** (universally supported across modern browsers, mobile devices, and GD/Imagick on PHP 8.3+).
+* **Conditional Target:** **AVIF** (utilized only if Hostinger's GD or Imagick library advertises active `libavif` support; otherwise transparently falls back to WebP).
+* **Realistic File Budgets:**
+  * Complex high-resolution photos target **300KB to 800KB** per responsive variant.
+  * Maximum raw upload limit: **5MB** per image.
+  * Responsive sizes generated: Thumbnail ($480\text{w}$), Full Screen ($1200\text{w}$), OpenGraph Card ($1200\times 630\text{px}$).
+* **Pipeline Execution:**
+  ```
+  [ Creator Uploads Photo (e.g. 5MB) ]
+                      │
+                      ▼
+  [ Client-Side Crop & WebP Compress ] (Canvas API converts to WebP target 300KB-800KB)
+                      │
+                      ▼
+  [ Secure Upload to Hostinger Storage ] (Flysystem Local Disk: `storage/app/public/media/`)
+                      │
+                      ▼
+  [ Server-Side Validation & Symlink Access ]
+      ├── Stored in: `laravel_app/storage/app/public/media/`
+      ├── Public Access: `public_html/storage/media/` (via symlink)
+      └── OpenGraph Social Card: 1200x630 JPEG (Optimized for WhatsApp/FB crawlers)
+  ```
 
 ---
 
@@ -251,4 +254,11 @@ To guarantee that published events never break when design improvements are roll
 
 ---
 
-*This concludes the revised Template Engine Architecture.*
+<div align="center">
+
+### Current Milestone Status:
+**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+
+*(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
+
+</div>

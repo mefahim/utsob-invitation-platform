@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/product/USER_JOURNEYS.md`  
-**Status:** Revised & Approved (Revision 01)  
+**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Lead UX Architect & Technical Systems Analyst  
 
@@ -11,7 +11,7 @@
 ## 1. System Interaction Model & Triple-Actor Overview
 
 The UTSOB interaction model governs three distinct actors:
-1. **The Prospective Creator (Visitor / Pending User):** Discovers the platform, registers an account, and awaits administrative approval.
+1. **The Prospective Creator (Visitor / Pending User):** Discovers the platform, registers an account, verifies email, and awaits administrative approval.
 2. **The Approved Creator (Host):** Personalizes, publishes, distributes, and monitors celebration microsites for free.
 3. **The Recipient (Guest):** Opens shared invitation links without logging in, experiences the tactile reveal, and submits interactions.
 
@@ -27,10 +27,10 @@ The UTSOB interaction model governs three distinct actors:
 ├──────────────────┤             ├──────────────────┤             ├──────────────────┤
 │ 1. Discovery     │             │ 1. Login         │             │ 1. Receive Link  │
 │ 2. Register Form │             │ 2. Browse Studio │             │ 2. Unfurl Card   │
-│ 3. Status Pending│             │ 3. Select Design │             │ 3. Tap to Reveal │
-│ 4. Pending Screen│             │ 4. Form Stepper  │             │ 4. Ambient Music │
-│ 5. Awaits Review │             │ 5. Upload WebP   │             │ 5. View Timeline │
-│ 6. Notified      │             │ 6. Free Publish  │             │ 6. Map & Cal     │
+│ 3. Email Verify  │             │ 3. Select Design │             │ 3. Tap to Reveal │
+│ 4. Status Pending│             │ 4. Form Stepper  │             │ 4. Ambient Music │
+│ 5. Pending Screen│             │ 5. Upload WebP   │             │ 5. View Timeline │
+│ 6. Awaits Review │             │ 6. Free Publish  │             │ 6. Map & Cal     │
 └────────┬─────────┘             │ 7. Share Link    │             │ 7. Submit RSVP   │
          │ (Admin Approves)      │ 8. Track RSVPs   │             │ 8. Leave Wish    │
          ▼                       └──────────────────┘             └──────────────────┘
@@ -40,7 +40,7 @@ The UTSOB interaction model governs three distinct actors:
 ├──────────────────┤
 │ • Review Queue   │
 │ • Approve/Reject │
-│ • Suspend Abusive│
+│ • Suspend Events │
 │ • Audit Logs     │
 └──────────────────┘
 ```
@@ -55,24 +55,31 @@ sequenceDiagram
     actor Visitor as Prospective Creator
     participant Web as UTSOB Frontend
     participant Auth as Auth Controller
+    participant Mail as Hostinger SMTP
     participant DB as MariaDB
     actor Admin as Super Admin / Admin
 
     Visitor->>Web: Opens Registration Page (/register)
-    Visitor->>Web: Submits Name, Email, Phone, Password
-    Web->>Auth: POST /register
-    Auth->>DB: INSERT INTO users (role='pending_user', approval_status='pending')
+    Visitor->>Web: Submits Name, Email, Phone, Password (Honeypot verified)
+    Web->>Auth: POST /register (Verified submission timer > 3s)
+    Auth->>DB: INSERT INTO users (role='creator', approval_status='pending', email_verified_at=NULL)
     Auth->>DB: INSERT INTO audit_logs (action='user.registered')
+    Auth-)Mail: Dispatches Signed Verification Email
     Auth-->>Web: Redirects to /approval-pending
     Web-->>Visitor: Displays Account Pending Approval Screen
     Note over Visitor,Web: Studio access strictly blocked
 
-    Auth-)Admin: Dispatches New Registration Notification (Email / Dashboard)
+    Visitor->>Mail: Clicks Signed Verification Link in Email
+    Mail->>Web: GET /email/verify/{id}/{hash}
+    Web->>DB: UPDATE users SET email_verified_at=NOW()
+    Web-->>Visitor: Confirms Email Verified; Still Awaiting Admin Approval
+
+    Auth-)Admin: Dispatches New Registration Notification
     Admin->>Web: Opens Admin Dashboard (/admin/registrations)
-    Admin->>Web: Inspects User Profile & Registration Details
+    Admin->>Web: Inspects User Profile (Verified Email status confirmed)
     alt Admin Approves Account
         Admin->>Web: Clicks "Approve Account"
-        Web->>DB: UPDATE users SET role='approved_user', approval_status='approved', approved_at=NOW()
+        Web->>DB: UPDATE users SET approval_status='approved', approved_at=NOW()
         Web->>DB: INSERT INTO audit_logs (action='user.approved')
         Web-)Visitor: Sends "Account Approved" Email Notification
         Visitor->>Web: Logs In -> Granted Immediate Access to Creation Studio
@@ -87,10 +94,47 @@ sequenceDiagram
 
 ---
 
-## 3. Approved Host (Creator) Journey
+## 3. Account Suspension vs. Individual Invitation Suspension Semantics
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│               SUSPENSION & LIFECYCLE BEHAVIOR MATRIX                   │
+├──────────────────────┬──────────────────────┬──────────────────────────┤
+│ Event / Action       │ Creator Account State│ Published Invitations    │
+├──────────────────────┼──────────────────────┼──────────────────────────┤
+│ 1. Account Pending   │ `pending`            │ None (Cannot create)     │
+├──────────────────────┼──────────────────────┼──────────────────────────┤
+│ 2. Account Approved  │ `approved`           │ Active (`published`)     │
+├──────────────────────┼──────────────────────┼──────────────────────────┤
+│ 3. Account Rejected  │ `rejected`           │ None (Cannot create)     │
+├──────────────────────┼──────────────────────┼──────────────────────────┤
+│ 4. Single Event      │ `approved`           │ ONLY that event becomes  │
+│    Suspended by Admin│ (Account intact)     │ `suspended`. Others live.│
+├──────────────────────┼──────────────────────┼──────────────────────────┤
+│ 5. Creator Account   │ `suspended`          │ ALL events owned by user │
+│    Suspended by Admin│ (Session terminated) │ transition to `suspended`│
+├──────────────────────┼──────────────────────┼──────────────────────────┤
+│ 6. Creator Account   │ `soft_deleted`       │ All events transition to │
+│    Deleted (GDPR/Req)│ (deleted_at set)     │ `archived` (410 Gone)    │
+└──────────────────────┴──────────────────────┴──────────────────────────┘
+```
+
+1. **Creator Account Suspension:**
+   * When an admin suspends a user account:
+     - `users.approval_status = 'suspended'`.
+     - All associated events transition to `events.status = 'suspended'`.
+     - Active sessions in `sessions` table are deleted immediately (`DB::table('sessions')->where('user_id', $user->id)->delete()`), invalidating the creator's session immediately.
+     - Public celebration URLs return HTTP `403/410` (*"This celebration page is temporarily unavailable."*).
+2. **Individual Invitation Suspension:**
+   * If a single celebration violates policy (e.g., copyright issue), only that celebration is suspended (`events.status = 'suspended'`).
+   * The creator's account remains `approved`, their other invitations remain live, and the creator receives an administrative explanation in their dashboard.
+
+---
+
+## 4. Approved Creator (Host) Journey
 
 ### Step 1: Authentication & Dashboard Entry
-* **Pre-condition:** User account has `approval_status = 'approved'` and `role = 'approved_user'` (or `admin` / `superadmin`).
+* **Pre-condition:** User account has `approval_status = 'approved'` and `role = 'creator'` (or `admin` / `superadmin`).
 * **Experience:** User logs in and arrives at the Personal Dashboard (`/dashboard`). Displays active event drafts, published celebrations, and confirmed RSVP totals.
 
 ### Step 2: Category & Template Exploration
@@ -110,7 +154,7 @@ sequenceDiagram
 * **Tab 6: Guest Settings:** RSVP toggle, RSVP deadline date, maximum plus-ones (1–5), and guestbook wall toggle.
 
 ### Step 5: Photograph Upload & Client-Side Cropping
-* **Workflow:** Creator selects photo -> Interactive Canvas cropper opens -> Creator zooms/crops -> Image is compressed in the browser to WebP ($\le 350\text{KB}$) -> Uploads asynchronously via AJAX.
+* **Workflow:** Creator selects photo -> Interactive Canvas cropper opens -> Creator zooms/crops -> Image is compressed in the browser to WebP (target 300KB–800KB) -> Uploads asynchronously via AJAX.
 
 ### Step 6: Real-Time postMessage Synchronized Preview
 * **Fidelity:** As the creator types names or switches color palettes, state updates stream instantly to the adjacent preview iframe via `window.postMessage`, updating CSS custom properties and DOM elements in $< 30\text{ms}$.
@@ -132,11 +176,11 @@ sequenceDiagram
 
 ### Step 10: Host RSVP Management Hub & CSV Export
 * **Real-Time Analytics:** Host dashboard displays live headcount totals: Confirmed Attending, Regrets, Total Guests, and Dietary Notes.
-* **Export:** One-click "Export to CSV" generates an instant UTF-8 spreadsheet for caterers and event planners.
+* **Export:** One-click "Export to CSV" generates an instant UTF-8 spreadsheet with CSV formula injection protection (CWE-1236).
 
 ---
 
-## 4. Recipient (Guest) Journey
+## 5. Recipient (Guest) Journey
 
 ### Step 1: Receiving Link via Messaging App
 * **Frictionless:** Recipient does NOT need an account or login. The published invitation is completely public and accessible regardless of whether the creator is online or logged out.
@@ -162,6 +206,7 @@ sequenceDiagram
 
 ### Step 4: Submitting an RSVP
 * **Fields:** Guest Full Name, Attendance Status ("Joyfully Accepts" / "Regretfully Declines"), Total Headcount (1 to 5), Sub-Events Attending checkboxes, Dietary Preferences, and Personal Wish.
+* **Deduplication:** Matching phone number prompts guest to update existing response, preventing headcount distortion.
 * **Action:** Guest taps "Confirm RSVP".
 * **Feedback:** Instant micro-animation (confetti burst) with confirmation message. Headcount updates immediately on host dashboard.
 
@@ -170,58 +215,11 @@ sequenceDiagram
 
 ---
 
-## 5. Account Lifecycle State Machine
+<div align="center">
 
-```mermaid
-stateDiagram-v2
-    [*] --> Pending : Registration form submitted
-    Pending --> PendingScreen : User attempts login
-    Pending --> Approved : Admin approves registration
-    Pending --> Rejected : Admin rejects registration
-    Approved --> Suspended : Admin suspends for policy breach
-    Suspended --> Approved : Admin restores account
-    Rejected --> Pending : Admin allows re-application
-    Approved --> CreationStudio : Full access to design, customize & publish
-    Suspended --> SuspendedScreen : Access blocked
-    Rejected --> RejectedScreen : Access blocked
-```
+### Current Milestone Status:
+**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
 
-### Account State Permission Matrix:
+*(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 
-| State | Studio Access | Can Save Drafts | Can Publish Events | Public Can View Their Events |
-| :--- | :---: | :---: | :---: | :---: |
-| **`pending`** | No | No | No | N/A (Cannot create) |
-| **`approved`** | **Yes** | **Yes** | **Yes** | **Yes** |
-| **`rejected`** | No | No | No | N/A |
-| **`suspended`**| No | No | No | **No** (All active events hidden) |
-
----
-
-## 6. Comprehensive Edge Cases & Error Handling
-
-### Edge Case 1: Visitor Attempts to Access Studio Directly via URL
-* **Scenario:** An unauthenticated visitor or pending user navigates directly to `yourdomain.com/studio/create`.
-* **System Handling:** `EnsureAccountApproved` middleware intercepts the request.
-  * If unauthenticated: Redirects to `/login` with an informational notice: *"Please log in with an approved account to access the Creation Studio."*
-  * If user status is `pending`: Redirects to `/approval-pending`.
-  * If user status is `suspended` or `rejected`: Redirects to account status notice.
-
-### Edge Case 2: Creator Account Suspended After Publishing Live Events
-* **Scenario:** An approved user publishes an invitation, but later engages in platform abuse and is suspended by the Super Admin.
-* **System Handling:**
-  1. Admin sets user status to `suspended` and enters administrative reasoning.
-  2. Database transaction cascades status update: all events owned by this user transition to `status = 'suspended'`.
-  3. Public invitation URL immediately displays a polite notice: *"This celebration page is temporarily unavailable."*
-  4. Creator's active login session is revoked immediately by the `EnsureAccountApproved` middleware.
-
-### Edge Case 3: Mobile Audio Autoplay Blocked by Device Power-Saver
-* **Scenario:** Recipient opens the link on iOS Safari low-power mode, which ignores programmatic audio playback even after user touch.
-* **System Handling:** Audio engine catches the rejected Promise. Envelope animation proceeds smoothly without throwing errors. The floating music disc remains visible in a paused state with an encouraging tooltip: *"Tap to play music 🎵"*.
-
-### Edge Case 4: Slug Collision During Draft Finalization
-* **Scenario:** Two creators simultaneously attempt to claim the custom slug `tania-farhan`.
-* **System Handling:** MariaDB enforces a `UNIQUE` index constraint on `slug`. If a collision occurs at the moment of publishing, the database transaction rolls back cleanly, and the creator is prompted: *"The slug 'tania-farhan' was just reserved. How about 'tania-farhan-2026'?"*
-
----
-
-*This concludes the revised User Journeys specification. Next, review `docs/product/FEATURE_SPECIFICATION.md` for updated feature definitions.*
+</div>

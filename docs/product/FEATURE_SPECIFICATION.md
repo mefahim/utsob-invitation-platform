@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/product/FEATURE_SPECIFICATION.md`  
-**Status:** Revised & Approved (Revision 01)  
+**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Lead Product Architect & Senior Systems Analyst  
 
@@ -44,7 +44,7 @@
 ## 2. Detailed Feature Specifications
 
 ### FEAT-01: Category & Template Explorer
-* **Purpose:** Enables prospective hosts and visitors to filter, browse, and inspect celebration templates tailored to specific cultural and personal occasions.
+* **Purpose:** Enables visitors and creators to filter, browse, and inspect celebration templates tailored to specific cultural and personal occasions.
 * **User Type:** Public Visitor / Approved Creator.
 * **Expected Behavior:** Responsive masonry grid displaying template cards with hover preview, category tabs, occasion badges, and language support tags.
 * **Required Inputs:** `category_slug` (optional filter query), `page` (pagination).
@@ -61,7 +61,7 @@
 ---
 
 ### FEAT-02: Interactive Device Sandbox (Live Preview Modal)
-* **Purpose:** Allows visitors to test animations, music playback, and section layouts inside a simulated smartphone frame before registering or personalizing.
+* **Purpose:** Allows visitors to test animations, music playback, and section layouts inside a simulated smartphone frame before registering.
 * **User Type:** Public Visitor / Approved Creator.
 * **Expected Behavior:** Modal overlay loads the template populated with rich sample data inside an iPhone 15 frame, with audio preview and desktop toggle.
 * **Required Inputs:** `template_id` (String / Slug).
@@ -80,15 +80,16 @@
 ### FEAT-03: User Registration & Pending Approval Gate
 * **Purpose:** Allows prospective hosts to register while preventing automated bot accounts and platform abuse through an administrative approval barrier.
 * **User Type:** Prospective Creator (Visitor).
-* **Expected Behavior:** User submits registration form -> Account is inserted with status `pending` -> User is redirected to the Account Pending Approval screen (`/approval-pending`) -> Studio access is strictly blocked.
-* **Required Inputs:** `name` (string), `email` (string), `phone` (optional string), `password` (string).
+* **Expected Behavior:** User submits registration form -> Honeypot verified empty -> Submission timer $\ge 3\text{s}$ -> Account inserted with `role = 'creator'`, `approval_status = 'pending'`, `email_verified_at = NULL` -> Signed verification email dispatched -> User redirected to `/approval-pending`.
+* **Required Inputs:** `name` (string), `email` (string), `phone` (optional string), `password` (string), `hp_account_val` (honeypot).
 * **Validation Rules:**
   * `name`: 2–120 characters.
   * `email`: Valid email format, unique in `users` table.
   * `password`: Minimum 8 characters.
-* **Business Logic:** Creates record in `users` with `role = 'pending_user'` and `approval_status = 'pending'`. Dispatches notification to administrators. Logs action in `audit_logs`.
+  * `hp_account_val`: Must be empty.
+* **Business Logic:** Creates record in `users`. Dispatches signed verification email via Hostinger SMTP. Dispatches notification to administrators. Logs action in append-only `audit_logs`.
 * **Database Requirements:** Inserts into `users` and `audit_logs`.
-* **Dependencies:** Laravel Auth, MariaDB connection.
+* **Dependencies:** Laravel Auth, Hostinger SMTP.
 * **Error States:** Duplicate email displays "Email is already registered. Please log in."
 * **Acceptance Criteria:**
   1. Registered user cannot access `/studio` or any creation endpoints.
@@ -98,29 +99,29 @@
 ---
 
 ### FEAT-04: Admin Account Review & Approval Actions
-* **Purpose:** Empowers Super Admins and Admins to review registration requests and approve, reject, or suspend user accounts.
-* **User Type:** Super Admin / Admin.
+* **Purpose:** Empowers Super Admins and Admins to review registration requests and approve, reject, or suspend user accounts with multi-factor authentication protection.
+* **User Type:** Super Admin / Admin (Requires TOTP MFA).
 * **Expected Behavior:** Admin views pending registration queue -> Clicks user details -> Can click "Approve" (activates account immediately), "Reject" (with reason), or "Suspend" (for policy violations).
 * **Required Inputs:** `user_id` (bigint), `action` ('approve'|'reject'|'suspend'), `reason` (string, required for reject/suspend).
-* **Validation Rules:** User performing action must have `role IN ('superadmin', 'admin')`. Target user must exist.
+* **Validation Rules:** Admin must complete TOTP MFA challenge. Target user must exist.
 * **Business Logic:**
-  * If approved: Updates `users` set `role = 'approved_user'`, `approval_status = 'approved'`, `approved_at = NOW()`, `approved_by = auth()->id()`. Sends email notification to user.
+  * If approved: Updates `users` set `approval_status = 'approved'`, `approved_at = NOW()`, `approved_by = auth()->id()`. Sends email notification to user.
   * If rejected: Updates `approval_status = 'rejected'`, records `rejection_reason`.
-  * If suspended: Updates `approval_status = 'suspended'`, records `suspended_at = NOW()`, hides all published events owned by user.
-  * Records entry in `audit_logs`.
+  * If suspended: Updates `approval_status = 'suspended'`, records `suspended_at = NOW()`, cascades to set all user's events to `status = 'suspended'`, and executes `DB::table('sessions')->where('user_id', $id)->delete()` to terminate sessions immediately.
+  * Appends entry to `audit_logs`.
 * **Database Requirements:** Updates `users`, updates `events` (on suspend), inserts `audit_logs`.
-* **Dependencies:** FEAT-03, `EnsureAdmin` middleware.
+* **Dependencies:** FEAT-03, `EnsureAdmin` middleware, TOTP service.
 * **Error States:** Unauthorized user receives `403 Forbidden`.
 * **Acceptance Criteria:**
   1. Approving a user immediately unlocks their access to the Creation Studio upon next login.
-  2. Rejecting or suspending an account immediately blocks the user's active session.
+  2. Suspending an account immediately terminates the creator's session and marks their published celebrations as suspended.
 * **Classification:** **MVP Phase**.
 
 ---
 
 ### FEAT-05: Mobile-First Form Stepper Studio
 * **Purpose:** Guides approved creators through step-by-step personalization of their celebration microsite on any mobile or desktop screen.
-* **User Type:** Approved Creator (`approved_user`).
+* **User Type:** Approved Creator (`role = 'creator'`, `approval_status = 'approved'`).
 * **Expected Behavior:** Structured stepper: Basics -> Itinerary -> Venues -> Media -> Theming -> Settings. Changes trigger automatic background saving.
 * **Required Inputs:** `event_title`, `honoree_names`, `primary_date`, `locale_config`.
 * **Validation Rules:**
@@ -141,15 +142,15 @@
 ### FEAT-06: Client-Side Image Crop & WebP Converter
 * **Purpose:** Minimizes network payload and server storage by cropping and compressing photos in the browser before upload.
 * **User Type:** Approved Creator.
-* **Expected Behavior:** Creator selects photo -> Interactive Canvas cropper opens -> Creator pans/zooms -> Taps "Apply" -> Compressed to WebP ($\le 350\text{KB}$) and uploaded via AJAX.
+* **Expected Behavior:** Creator selects photo -> Interactive Canvas cropper opens -> Creator pans/zooms -> Taps "Apply" -> Compressed to WebP (realistic target 300KB–800KB) and uploaded via AJAX.
 * **Required Inputs:** File input (JPEG, PNG, WebP), crop coordinates `[x, y, width, height]`.
-* **Validation Rules:** Raw file $\le 15\text{MB}$. Compressed output WebP $\le 400\text{KB}$.
-* **Business Logic:** HTML5 Canvas extracts cropped pixels, converts via `toBlob('image/webp', 0.85)`, and uploads to `/api/media/upload`.
+* **Validation Rules:** Raw file $\le 5\text{MB}$. MIME verified via PHP `finfo` magic bytes.
+* **Business Logic:** HTML5 Canvas extracts cropped pixels, converts via `toBlob('image/webp', 0.85)`. Server re-encodes through GD or Imagick, stripping EXIF GPS metadata.
 * **Database Requirements:** Inserts into `media_assets` linked to `event_id`.
-* **Dependencies:** Canvas API, Flysystem local storage.
-* **Error States:** Unsupported file type displays "Please select a JPG or PNG image."
+* **Dependencies:** Canvas API, Flysystem local storage, GD/Imagick.
+* **Error States:** Unsupported file type displays "Please select a JPG, PNG, or WebP image."
 * **Acceptance Criteria:**
-  1. 10MB camera photo reduced to under 350KB before reaching server.
+  1. Uploaded image re-encoded cleanly with EXIF metadata stripped.
   2. Thumbnail updates immediately in the studio without page refresh.
 * **Classification:** **MVP Phase**.
 
@@ -211,11 +212,11 @@
 * **User Type:** Approved Creator.
 * **Expected Behavior:** Creator inputs desired slug -> System debounces 400ms -> Displays green checkmark ("Available") or warning ("Already taken").
 * **Required Inputs:** `slug` (string).
-* **Validation Rules:** Regex: `^[a-z0-9]+(?:-[a-z0-9]+)*$`, length 4–50 characters. Must not match system reserved blacklist.
+* **Validation Rules:** Regex: `^[a-z0-9]+(?:-[a-z0-9]+)*$`, length 4–50 characters. Must not match system reserved blacklist (`admin`, `api`, `auth`, `login`, `register`, `dashboard`, `studio`, `templates`, `pricing`, `support`, `terms`, `privacy`, `sitemap`, `robots`, `assets`, `storage`, `media`, `approval-pending`, `account-suspended`, `account-rejected`).
 * **Business Logic:** Queries `events` table where `slug = :slug AND id != :current_event_id`.
 * **Database Requirements:** Indexed `slug` column with `UNIQUE` constraint in MariaDB.
 * **Dependencies:** None.
-* **Error States:** Blacklisted word (e.g., `admin`) displays "This URL is reserved."
+* **Error States:** Blacklisted word displays "This URL is reserved."
 * **Acceptance Criteria:**
   1. Real-time feedback provided within 300ms of typing.
   2. Slug uniqueness strictly enforced at database insert/update time.
@@ -228,8 +229,8 @@
 * **User Type:** Approved Creator.
 * **Expected Behavior:** Creator reviews pre-flight checklist -> Clicks "Publish Event" -> State updates to `published` -> Public URL goes live immediately.
 * **Required Inputs:** `event_id` (bigint).
-* **Validation Rules:** Required fields (Title, Primary Date, Venue) must be valid. Creator must be an `approved_user`.
-* **Business Logic:** Updates `events.status = 'published'`, sets `published_at = NOW()`, `expires_at = NOW() + 1 year`. Renders OpenGraph image.
+* **Validation Rules:** Required fields (Title, Primary Date, Venue) must be valid. Creator must have `approval_status = 'approved'`.
+* **Business Logic:** Updates `events.status = 'published'`, sets `published_at = NOW()`, `expires_at = NOW() + 1 year`. Composes OpenGraph image.
 * **Database Requirements:** Updates `events` row in MariaDB.
 * **Dependencies:** FEAT-05, FEAT-10.
 * **Error States:** Incomplete fields prevent publishing with a checklist modal.
@@ -273,19 +274,19 @@
 
 ---
 
-### FEAT-14: Interactive RSVP Submission & Headcount Tracker
-* **Purpose:** Enables guests to confirm attendance and allows hosts to manage guest counts accurately.
+### FEAT-14: Interactive RSVP Submission with Deduplication
+* **Purpose:** Enables guests to confirm attendance and allows hosts to manage guest counts accurately without duplicate records.
 * **User Type:** Recipient (Guest, no login required).
-* **Expected Behavior:** Guest enters name, phone, selects "Attending" / "Declined", selects total headcount, chooses sub-events, and submits. Micro-animation confirms submission.
+* **Expected Behavior:** Guest enters name, phone, selects "Attending" / "Declined", selects total headcount, chooses sub-events, and submits. If phone already exists, system prompts to update existing response. Micro-animation confirms submission.
 * **Required Inputs:** `guest_name` (string), `guest_phone` (string), `attendance_status` ('attending'|'declined'), `total_headcount` (integer 1-10), `sub_events_selected` (array).
 * **Validation Rules:** Name required. Total headcount $\le 10$. Phone sanitized.
-* **Business Logic:** Inserts into `rsvps` table. If phone already exists for event, updates existing record. Increments host headcount cache.
+* **Business Logic:** Checks `(event_id, guest_phone)`. Inserts or updates in `rsvps` table. Increments host headcount cache.
 * **Database Requirements:** Inserts/updates `rsvps` in MariaDB.
 * **Dependencies:** Rate limiter (`throttle:10,1`).
 * **Error States:** Validation failure highlights fields inline.
 * **Acceptance Criteria:**
   1. Guest receives instant visual confirmation.
-  2. Host dashboard updates confirmed headcount immediately.
+  2. Duplicate submissions by same phone update existing headcount rather than inflating tallies.
 * **Classification:** **MVP Phase**.
 
 ---
@@ -339,38 +340,45 @@
 
 ---
 
-### FEAT-18: Host RSVP Management & CSV Export
-* **Purpose:** Gives event hosts complete operational visibility over attendance and catering numbers.
-* **User Type:** Approved Creator (`approved_user`).
-* **Expected Behavior:** Dashboard displays summary cards (Total Confirmed, Declined, Total Headcount, Sub-Event breakdown) and a searchable table of responses with "Export to CSV" button.
+### FEAT-18: Host RSVP Management & CSV Export (Formula Protected)
+* **Purpose:** Gives event hosts complete operational visibility over attendance and catering numbers with CSV formula injection defense.
+* **User Type:** Approved Creator (`role = 'creator'`, `approval_status = 'approved'`).
+* **Expected Behavior:** Dashboard displays summary cards (Total Confirmed, Declined, Total Headcount, Sub-Event breakdown) and a searchable table of responses with "Export to CSV" button. Text cells starting with `=`, `+`, `-`, `@` are prepended with `'` to prevent spreadsheet formula injection.
 * **Required Inputs:** None.
 * **Validation Rules:** Accessible only by the authenticated creator who owns the event (`EventPolicy`).
-* **Business Logic:** Queries `rsvps` for `event_id`. CSV stream generator exports guest names, phones, headcount, dietary notes, and timestamps.
+* **Business Logic:** Queries `rsvps` for `event_id`. CSV stream generator exports guest names, phones, headcount, dietary notes, and timestamps with CWE-1236 protection.
 * **Database Requirements:** Queries `rsvps` table in MariaDB.
 * **Dependencies:** Laravel authentication, `EventPolicy`.
 * **Error States:** Unauthorized user receives `403 Forbidden`.
 * **Acceptance Criteria:**
   1. Real-time updates reflected when new guests submit RSVPs.
-  2. CSV file downloads instantly with UTF-8 encoding.
+  2. CSV file downloads instantly with UTF-8 encoding and formula elements escaped.
 * **Classification:** **MVP Phase**.
 
 ---
 
 ### FEAT-19: Superadmin Content Moderation & Event Suspension
-* **Purpose:** Protects platform reputation and legal compliance by empowering administrators to inspect, moderate, and suspend abusive content.
-* **User Type:** Super Admin / Admin.
-* **Expected Behavior:** Admin views published events feed, can search by title or slug, and click "Suspend Event" with a reason.
+* **Purpose:** Protects platform reputation and legal compliance by empowering administrators to inspect, moderate, and suspend abusive celebrations independently of creator accounts.
+* **User Type:** Super Admin / Admin (Requires TOTP MFA).
+* **Expected Behavior:** Admin views published events feed, can search by title or slug, and click "Suspend Event" with a reason. Creator's account remains approved for other celebrations unless explicitly suspended.
 * **Required Inputs:** `event_id` (bigint), `action` ('suspend'|'restore'), `reason` (string).
 * **Validation Rules:** Restricted to users where `role IN ('superadmin', 'admin')`.
 * **Business Logic:** Updates `events.status = 'suspended'`. Purges cache. Public URL immediately displays a polite notice instead of celebration content.
-* **Database Requirements:** Updates `events.status`, inserts into `audit_logs`.
+* **Database Requirements:** Updates `events.status`, inserts into append-only `audit_logs`.
 * **Dependencies:** `EnsureAdmin` middleware.
 * **Error States:** Non-admin receives `403 Forbidden`.
 * **Acceptance Criteria:**
   1. Suspended event immediately becomes inaccessible to the public.
-  2. Action recorded in audit logs with admin ID, timestamp, and reasoning.
+  2. Creator’s other events remain unaffected unless the account itself is suspended.
 * **Classification:** **MVP Phase**.
 
 ---
 
-*This concludes the revised Feature Specification inventory. Next, review `docs/design/UX_UI_ARCHITECTURE.md` for updated interface designs.*
+<div align="center">
+
+### Current Milestone Status:
+**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+
+*(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
+
+</div>

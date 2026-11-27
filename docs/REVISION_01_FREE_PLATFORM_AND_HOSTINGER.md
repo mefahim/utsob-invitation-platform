@@ -2,7 +2,7 @@
 
 **Project:** UTSOB (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md`  
-**Status:** Approved & Implemented  
+**Status:** Superseded by Revision 01.1 — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Revision Authority:** Principal Software Architect, Laravel Technical Lead & Database Architect  
 

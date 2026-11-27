@@ -3,7 +3,7 @@
 <div align="center">
 
 ![UTSOB Banner](https://img.shields.io/badge/UTSOB-%E0%A6%89%E0%A7%8F%E0%A6%B8%E0%A6%AC-4A1521?style=for-the-badge&logoColor=D4AF37)
-![Status](https://img.shields.io/badge/Status-Revision%2001%20Approved%20(Free%20Platform)-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Revision%2001.1%20Validation%20--%20Awaiting%20Owner%20Approval-orange?style=for-the-badge)
 ![Hosting](https://img.shields.io/badge/Hosting-Hostinger%20Shared%20Hosting-blue?style=for-the-badge)
 ![Database](https://img.shields.io/badge/Database-MariaDB%20(InnoDB)-003545?style=for-the-badge)
 ![Framework](https://img.shields.io/badge/Framework-Laravel%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
@@ -48,45 +48,47 @@ The complete, evidence-based product and engineering blueprint is comprehensivel
 
 ```
 docs/
-├── REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md # Master revision record & 6 ADRs
-├── FINAL_RESEARCH_REPORT.md                   # Comprehensive synthesis & audit
+├── REVISION_01_1_PRE_IMPLEMENTATION_VALIDATION.md # Authoritative engineering audit & pre-implementation validation
+├── REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md     # Master revision record & 6 ADRs (Superseded by 01.1)
+├── FINAL_RESEARCH_REPORT.md                       # Comprehensive synthesis & audit report
 │
 ├── research/
-│   └── MARKET_RESEARCH.md                     # Global market data, user pain points & free strategy
+│   └── MARKET_RESEARCH.md                         # Global market data, user pain points & free strategy
 │
 ├── product/
-│   ├── PRODUCT_VISION.md                      # Brand definition, free model, personas & MVP scope
-│   ├── USER_JOURNEYS.md                       # Registration approval flow, creator & recipient journeys
-│   └── FEATURE_SPECIFICATION.md               # 19 detailed feature specs with acceptance criteria
+│   ├── PRODUCT_VISION.md                          # Brand definition, free model, personas & MVP scope
+│   ├── USER_JOURNEYS.md                           # Registration approval flow, creator & recipient journeys
+│   └── FEATURE_SPECIFICATION.md                   # 19 detailed feature specs with acceptance criteria
 │
 ├── design/
-│   └── UX_UI_ARCHITECTURE.md                  # Editorial design system, Admin & User dashboard suites
+│   └── UX_UI_ARCHITECTURE.md                      # Editorial design system, Admin & User dashboard suites
 │
 ├── architecture/
-│   ├── TECHNICAL_ARCHITECTURE.md              # System stack, module boundaries, security & caching
-│   ├── DATABASE_ARCHITECTURE.md               # MariaDB DDL, InnoDB schema, ER diagram & JSON types
-│   ├── HOSTINGER_DEPLOYMENT.md                # hPanel setup, public_html separation, cron & SSL
-│   ├── TEMPLATE_ENGINE.md                     # Decoupled component registry, theme compiler & media
-│   └── TEMPLATE_SCHEMA.md                     # Formal JSON Schemas (Draft-07) & production JSON samples
+│   ├── TECHNICAL_ARCHITECTURE.md                  # System stack, module boundaries, security & caching
+│   ├── DATABASE_ARCHITECTURE.md                   # MariaDB DDL, InnoDB schema, ER diagram & JSON types
+│   ├── HOSTINGER_DEPLOYMENT.md                    # hPanel setup, public_html separation, cron & SSL
+│   ├── TEMPLATE_ENGINE.md                         # Decoupled component registry, theme compiler & media
+│   └── TEMPLATE_SCHEMA.md                         # Formal JSON Schemas (Draft-07) & production JSON samples
 │
 └── roadmap/
-    └── DEVELOPMENT_ROADMAP.md                 # 12 phased engineering milestones (Phase A to Phase L)
+    └── DEVELOPMENT_ROADMAP.md                     # 12 phased engineering milestones (Phase A to Phase L)
 ```
 
 ### Direct Document Links:
-* **[Revision 01 Record & ADRs](docs/REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md)** — Master record of architectural changes and 6 Architecture Decision Records.
+* **[Revision 01.1 Pre-Implementation Validation](docs/REVISION_01_1_PRE_IMPLEMENTATION_VALIDATION.md)** — Authoritative engineering audit addressing all 10 pre-implementation corrections, official package references, Hostinger facts vs. assumptions, and security gates.
+* **[Revision 01 Record & ADRs](docs/REVISION_01_FREE_PLATFORM_AND_HOSTINGER.md)** — Architectural change record and ADRs (superseded by Revision 01.1).
 * **[Final Synthesis & Audit Report](docs/FINAL_RESEARCH_REPORT.md)** — Executive summary, cross-document audit, risk mitigation matrix, and transition steps.
-* **[Database Architecture & MariaDB Specification](docs/architecture/DATABASE_ARCHITECTURE.md)** — Comprehensive MariaDB DDL, InnoDB schema, version verification, and JSON data type handling.
-* **[Hostinger Deployment & Operations Manual](docs/architecture/HOSTINGER_DEPLOYMENT.md)** — hPanel guide, directory separation (`public_html`), PHP 8.3+ configuration, Cron scheduling, and security hardening.
-* **[Technical Architecture & Stack](docs/architecture/TECHNICAL_ARCHITECTURE.md)** — Hybrid Laravel 13 + Livewire 3 + Blade + Alpine.js stack, database ER diagram, and module boundaries.
-* **[Market Research & Category Blueprint](docs/research/MARKET_RESEARCH.md)** — Global market analysis ($3.8B–$15.3B valuation), user friction points, and verified facts vs. assumptions.
+* **[Database Architecture & MariaDB Specification](docs/architecture/DATABASE_ARCHITECTURE.md)** — Comprehensive MariaDB DDL, InnoDB schema, role/approval separation, foreign key deletion rules, and JSON handling.
+* **[Hostinger Deployment & Operations Manual](docs/architecture/HOSTINGER_DEPLOYMENT.md)** — hPanel guide, directory separation (`public_html`), cron queue worker, and environment verification.
+* **[Technical Architecture & Stack](docs/architecture/TECHNICAL_ARCHITECTURE.md)** — Hybrid Laravel 13 + Livewire 3 + Alpine.js stack, official compatibility matrix, and module boundaries.
+* **[Market Research & Category Blueprint](docs/research/MARKET_RESEARCH.md)** — Global market analysis ($3.8B–$15.3B valuation), user friction points, and verified category strategy.
 * **[Product Vision & Strategy](docs/product/PRODUCT_VISION.md)** — Brand architecture, 100% free model, target personas, and community governance.
-* **[User Journeys & Functional Flows](docs/product/USER_JOURNEYS.md)** — Registration approval flow, 14-step creator journey, public recipient journey, and lifecycle state machines.
-* **[UX/UI Architecture & Design System](docs/design/UX_UI_ARCHITECTURE.md)** — Typography scales, curated palettes, Admin Dashboard suite, and Approved User Dashboard suite.
-* **[Template Engine Architecture](docs/architecture/TEMPLATE_ENGINE.md)** — Schema-driven engine, CSS Custom Property compilation, responsive WebP image pipeline, and audio autoplay management.
+* **[User Journeys & Functional Flows](docs/product/USER_JOURNEYS.md)** — Registration approval flow, signed email verification, account suspension cascade, and recipient journey.
+* **[UX/UI Architecture & Design System](docs/design/UX_UI_ARCHITECTURE.md)** — Typography scales, curated palettes, Admin TOTP challenge gate, and dashboard suites.
+* **[Template Engine Architecture](docs/architecture/TEMPLATE_ENGINE.md)** — Schema-driven engine, CSS Custom Property compilation, realistic WebP image pipeline, and audio autoplay management.
 * **[Template & Event JSON Schema](docs/architecture/TEMPLATE_SCHEMA.md)** — Formal Draft-07 JSON Schema contracts with complete production samples (`royal-heritage-wedding.json` and `tania-farhan-wedding.json`).
-* **[Feature Specification Inventory](docs/product/FEATURE_SPECIFICATION.md)** — 19 feature specifications covering Catalog, Studio, Recipient UX, Governance, and Admin Control Plane.
-* **[Development Roadmap](docs/roadmap/DEVELOPMENT_ROADMAP.md)** — 12 engineering phases (Phase A through Phase L) detailing objectives, tasks, deliverables, and test criteria.
+* **[Feature Specification Inventory](docs/product/FEATURE_SPECIFICATION.md)** — 19 feature specifications including honeypot + 3s timer, CSV injection escaping, and TOTP MFA.
+* **[Development Roadmap](docs/roadmap/DEVELOPMENT_ROADMAP.md)** — 12 engineering phases (Phase A through Phase L) detailing objectives, prerequisites, acceptance criteria, rollback plans, and exit criteria.
 
 ---
 

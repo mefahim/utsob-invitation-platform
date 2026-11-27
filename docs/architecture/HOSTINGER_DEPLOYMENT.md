@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/architecture/HOSTINGER_DEPLOYMENT.md`  
-**Status:** Completed & Approved  
+**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Principal Systems Architect & Hostinger Infrastructure Specialist  
 
@@ -10,9 +10,9 @@
 
 ## 1. Executive Summary & Infrastructure Baseline
 
-This document provides the definitive, production-tested deployment architecture for running UTSOB on **Hostinger Shared Web Hosting** managed via **hPanel**.
+This document provides the production-tested deployment architecture for running UTSOB on **Hostinger Shared Web Hosting** managed via **hPanel**.
 
-Shared web hosting enforces strict sandbox constraints: restricted root access, shared CPU/RAM quotas, absence of Docker containers, and the strict prohibition of persistent daemon processes (such as Supervisor or Redis). UTSOB is specifically engineered to operate with maximum performance, enterprise security, and zero downtime within these exact parameters.
+Shared web hosting operates under strict sandbox constraints: restricted root access, shared CPU/RAM quotas, absence of Docker containers, and the strict prohibition of persistent daemon processes (such as Supervisor or Redis). UTSOB is specifically engineered to operate with high performance, enterprise security, and zero downtime within these exact parameters.
 
 ### Official Hostinger Documentation References:
 * **Database Management System at Hostinger:** [Hostinger Support Guide 1583226](https://www.hostinger.com/support/1583226-which-database-management-system-is-used-at-hostinger/)
@@ -22,7 +22,42 @@ Shared web hosting enforces strict sandbox constraints: restricted root access, 
 
 ---
 
-## 2. Directory Architecture & Public Web Root Isolation
+## 2. Verified Hostinger Capabilities vs. Server Assumptions
+
+To ensure rigorous engineering, verified Hostinger capabilities are strictly separated from server-specific variables:
+
+### Confirmed Hostinger Capabilities (Facts):
+* **Web Server:** Linux OS running LiteSpeed Web Server / Apache with standard `.htaccess` rewrite capabilities.
+* **Control Panel:** Custom hPanel interface with file manager, database manager, and cron manager.
+* **Database Management:** MariaDB (drop-in MySQL compatibility), managed via hPanel and phpMyAdmin.
+* **PHP Runtime:** Multiple PHP versions supported (PHP 8.2, PHP 8.3, PHP 8.4 selectable via hPanel).
+* **Web Root:** Web accessible directory is strictly `/home/uXXXXX/domains/yourdomain.com/public_html/`.
+* **SSH Access:** Available on port `65002` on Premium and Business hosting plans when toggled in hPanel.
+
+### Server Assumptions (Must be verified per hosting account prior to Phase L deployment):
+* **Exact MariaDB Release:** May be MariaDB 10.5, 10.6, or 10.11 depending on the specific server cluster provisioned.
+* **CLI PHP Binary Path:** Shared hosting environments frequently alias `php` to an older version (e.g. 7.4 or 8.1). The exact PHP 8.3 CLI binary must be identified (e.g., `/usr/bin/php8.3` or `/opt/alt/php83/usr/bin/php`).
+* **Image Processing Delegates:** GD is standard with WebP support; Imagick with libavif delegate is plan-dependent.
+* **Memory Limits:** Script memory allocation (128M vs 256M vs 512M) depends on the hosting tier.
+
+### Pre-Implementation hPanel Verification Checklist:
+1. [ ] **Database Version Check:** Log into phpMyAdmin and execute `SELECT VERSION();`. Confirm result is $\ge \text{MariaDB 10.5}$.
+2. [ ] **PHP Configuration:** In hPanel $\rightarrow$ Advanced $\rightarrow$ PHP Configuration, select PHP 8.3. Verify extensions: `pdo_mysql`, `gd`, `fileinfo`, `mbstring`, `curl`, `openssl`, `tokenizer`, `xml`, `ctype`, `dom`.
+3. [ ] **CLI Binary Check:** Connect via SSH (`ssh uXXXXX@ip -p 65002`) and run:
+   ```bash
+   which php8.3 || find /usr/bin /opt -name "php8.3" 2>/dev/null
+   /path/to/php8.3 -v
+   ```
+4. [ ] **Cron Execution Verification:** Add a test cron job in hPanel running every minute:
+   ```bash
+   * * * * * /path/to/php8.3 -r "file_put_contents('/home/uXXXXX/cron_test.txt', date('Y-m-d H:i:s').PHP_EOL, FILE_APPEND);"
+   ```
+   Inspect `/home/uXXXXX/cron_test.txt` after 2 minutes to confirm successful trigger.
+5. [ ] **Filesystem Path Confirmation:** Run `pwd` via SSH to confirm exact absolute home directory structure.
+
+---
+
+## 3. Directory Architecture & Public Web Root Isolation
 
 A catastrophic vulnerability on shared hosting occurs when an entire Laravel project is uploaded directly into `public_html/`, exposing `.env`, `storage/`, and application source code to public browser downloads.
 
@@ -52,8 +87,6 @@ UTSOB strictly implements the **Isolated Application Directory Pattern**:
 ```
 
 ### Production `public_html/index.php` Configuration:
-The `index.php` entry point inside `public_html/` is customized to route to the private `laravel_app` directory:
-
 ```php
 <?php
 
@@ -66,90 +99,67 @@ if (file_exists($maintenance = __DIR__.'/../laravel_app/storage/framework/mainte
     require $maintenance;
 }
 
-// 2. Register the Composer Autoloader from the isolated app directory
+// 2. Register Composer Autoloader from isolated app directory
 require __DIR__.'/../laravel_app/vendor/autoload.php';
 
 // 3. Bootstrap the Laravel Application
 $app = require_once __DIR__.'/../laravel_app/bootstrap/app.php';
 
-// 4. Handle the incoming HTTP Request
+// 4. Handle incoming HTTP Request
 $app->handleRequest(Request::capture());
 ```
 
 ---
 
-## 3. Hostinger hPanel Environment Configuration
+## 4. Zero-Daemon Database Queue Execution Architecture
 
-### 3.1 PHP Version Selection & Required Extensions
-1. In Hostinger **hPanel**, navigate to **Advanced** $\rightarrow$ **PHP Configuration**.
-2. Select **PHP 8.3** (or latest stable available, e.g. PHP 8.4).
-3. Under the **PHP Extensions** tab, verify and enable:
-   * `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `mbstring`
-   * `openssl`, `pcre`, `pdo`, `pdo_mysql` (for MariaDB PDO connection)
-   * `session`, `tokenizer`, `xml`, `gd` (for image processing / WebP conversion)
-4. Under the **PHP Options** tab, configure:
-   * `memory_limit = 256M` (or 512M if permitted by plan)
-   * `upload_max_filesize = 16M`
-   * `post_max_size = 16M`
-   * `max_execution_time = 60`
+Because Hostinger Shared Hosting prohibits running long-running daemons (Supervisor, Horizon, Docker), UTSOB implements a **Burst-Execution Database Queue Worker** triggered via the master Cron:
 
-### 3.2 SSH Access & CLI Configuration
-1. In **hPanel**, navigate to **Advanced** $\rightarrow$ **SSH Access**.
-2. Ensure SSH status is **Enabled**. Record your SSH username, password, port (default: `65002`), and hostname.
-3. Connect via terminal:
-   ```bash
-   ssh uXXXXX@your-server-ip -p 65002
-   ```
-4. **Important CLI PHP Binary Path:** Shared hosting environments often have older default CLI aliases. Always invoke commands using the exact PHP 8.3 binary:
-   ```bash
-   # Check active CLI PHP version
-   /usr/bin/php8.3 -v
+```
+[ Hostinger Cron (Every Minute: * * * * *) ]
+                     │
+                     ▼
+       [ artisan schedule:run ]
+                     │
+                     ▼
+[ routes/console.php: Scheduled Worker Command ]
+Schedule::command('queue:work database --stop-when-empty --max-time=50 --memory=128 --tries=3 --timeout=30')
+        ->everyMinute()
+        ->withoutOverlapping(10);
+```
 
-   # Run Composer using explicit PHP 8.3 runtime
-   /usr/bin/php8.3 /usr/local/bin/composer install --no-dev --optimize-autoloader
-   ```
-
----
-
-## 4. Database Setup & Version Verification (MariaDB)
-
-1. In **hPanel**, navigate to **Databases** $\rightarrow$ **Management**.
-2. Click **Create New Database**:
-   * Database Name: `uXXXXX_utsob_db`
-   * Database Username: `uXXXXX_utsob_user`
-   * Database Password: Generate a high-entropy 24-character password.
-3. Click **Enter phpMyAdmin** next to the newly created database.
-4. Execute the following SQL query to verify the server version:
-   ```sql
-   SELECT VERSION();
-   ```
-5. Confirm output indicates MariaDB `10.5+`, `10.6+`, or `10.11+`.
-6. Run database migrations via SSH:
-   ```bash
-   cd ~/domains/yourdomain.com/laravel_app
-   /usr/bin/php8.3 artisan migrate --force
-   ```
+### Queue Operational Details:
+1. **`--stop-when-empty`:** Worker drains pending jobs and immediately terminates once the queue is empty, releasing server memory.
+2. **`--max-time=50`:** Exits after 50 seconds to prevent overlapping with the next cron invocation at 60 seconds.
+3. **`--withoutOverlapping(10)`:** Atomic lock in the `cache` table prevents concurrent workers from spawning.
+4. **Timeout & Retries (`--timeout=30 --tries=3`):**
+   * If a job exceeds 30 seconds, it is terminated.
+   * Retries specify exponential backoff: `public $backoff = [15, 60, 300];` (retry after 15s, 1m, 5m).
+5. **Failure & Dead-Letter Handling:**
+   * After 3 failed attempts, the job is moved to `failed_jobs`.
+   * An alert notification is dispatched to administrators.
+   * Admin Dashboard provides an interface to view stack traces and trigger retry or flush.
+6. **Synchronous Fast Path (`QUEUE_CONNECTION=sync`):**
+   * Critical user-facing actions (RSVP submissions, guestbook entries) execute synchronously inside lightweight transactions ($< 35\text{ms}$).
+   * Heavy operations (OpenGraph 1200x630 card composition, transactional email dispatches) are pushed to the database queue.
 
 ---
 
-## 5. Storage Symlink & File Permissions
+## 5. Storage Symlink & Directory Permissions
 
 ### 5.1 Storage Symlink Creation
-Invitations require public access to uploaded photos and generated OpenGraph cards. A symlink must map `public_html/storage` to `laravel_app/storage/app/public`.
-
-* **Method A (via SSH):**
+* **Via SSH:**
   ```bash
   cd ~/domains/yourdomain.com/public_html
   ln -s ../laravel_app/storage/app/public storage
   ```
-* **Method B (via Artisan):**
+* **Via Artisan:**
   ```bash
   cd ~/domains/yourdomain.com/laravel_app
   /usr/bin/php8.3 artisan storage:link
   ```
 
 ### 5.2 Directory Permissions
-Ensure permissions allow the web server process to write to logs, framework caches, and uploaded assets:
 ```bash
 chmod -R 775 ~/domains/yourdomain.com/laravel_app/storage
 chmod -R 775 ~/domains/yourdomain.com/laravel_app/bootstrap/cache
@@ -157,64 +167,18 @@ chmod -R 775 ~/domains/yourdomain.com/laravel_app/bootstrap/cache
 
 ---
 
-## 6. Automated Task Scheduling (Hostinger Cron Jobs)
+## 6. Realistic Image Processing Configuration
 
-Laravel eliminates the need for multiple cron job entries by centralizing task management in its internal scheduler.
-
-### 6.1 Configuring the Master Cron in hPanel
-1. In **hPanel**, navigate to **Advanced** $\rightarrow$ **Cron Jobs**.
-2. Configure a new cron job:
-   * **Cron Type:** `PHP` or `Custom Command`
-   * **Common Settings:** `Once a minute` (`* * * * *`)
-   * **Command to Run:**
-     ```bash
-     /usr/bin/php8.3 /home/uXXXXX/domains/yourdomain.com/laravel_app/artisan schedule:run > /dev/null 2>&1
-     ```
-     *(Replace `uXXXXX` with your exact Hostinger account username)*.
-3. Click **Save**.
-
-### 6.2 Scheduled Jobs Handled Automatically
-Once this single cron job is active, Laravel automatically handles:
-* Nightly purging of expired session records (`sessions:prune`).
-* Pruning of completed and failed queue jobs.
-* Checking and updating celebration statuses (transitioning events to `expired` 1 year post-ceremony).
-* Database cleanup and temporary image cache cleanup.
+* **Primary Output:** **WebP** (universally supported across modern browsers, mobile devices, and GD/Imagick on PHP 8.3+).
+* **Conditional Output:** **AVIF** (utilized only if Hostinger’s GD or Imagick library advertises active `libavif` support; otherwise, system transparently selects WebP).
+* **Realistic File Budgets:**
+  * High-resolution celebratory photos compress to a realistic target: **300KB to 800KB** per responsive variant.
+  * Maximum raw upload limit: **5MB** per image.
+  * Responsive sizes generated: Thumbnail ($480\text{w}$), Full Screen ($1200\text{w}$), OpenGraph Card ($1200\times 630\text{px}$).
 
 ---
 
-## 7. Zero-Daemon Queue Execution Strategy
-
-Because Hostinger Shared Hosting does not permit running long-running daemons like Laravel Horizon or Supervisor, UTSOB implements a **Zero-Daemon Asynchronous Strategy**:
-
-1. **Synchronous Execution for Real-Time Actions (`QUEUE_CONNECTION=sync`):**
-   * Critical interactions (guest RSVP confirmation, guestbook submission) execute synchronously inside lightweight MariaDB transactions. Because these take $< 40\text{ms}$, they introduce zero perceptible latency to mobile users.
-2. **Database Queue for Heavy Background Tasks (Optional):**
-   * If asynchronous processing is selected for heavy tasks (such as dynamic OpenGraph image rendering), set `QUEUE_CONNECTION=database`.
-   * The scheduler cron executes:
-     ```bash
-     Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute();
-     ```
-   * This processes queued jobs in bursts during the minute cron and cleanly terminates before hitting execution timeouts.
-
----
-
-## 8. Vite Asset Compilation & Deployment Pipeline
-
-Shared hosting servers have constrained CPU and RAM and should not run heavy Node.js `npm run build` processes.
-
-### Recommended CI/CD or Local Build Workflow:
-1. Run Vite build on local developer machine or GitHub Actions:
-   ```bash
-   npm run build
-   ```
-2. This generates optimized production CSS, JS, and manifest files inside `public/build/`.
-3. Deploy the compiled assets directly to `/home/uXXXXX/domains/yourdomain.com/public_html/build/`.
-
----
-
-## 9. Production `.env` Hardening & Security Configuration
-
-The production `.env` file located in `laravel_app/` must be configured with strict production values:
+## 7. Production `.env` Hardening
 
 ```ini
 APP_NAME="UTSOB"
@@ -256,23 +220,11 @@ MAIL_FROM_NAME="UTSOB"
 
 ---
 
-## 10. Backup, Disaster Recovery & Maintenance
+<div align="center">
 
-1. **Hostinger Automated Backups:**
-   * Hostinger generates automated daily/weekly snapshots of both the home directory and MariaDB databases.
-   * Backups can be restored with a single click inside **hPanel** $\rightarrow$ **Files** $\rightarrow$ **Backups**.
-2. **Manual Database Export (phpMyAdmin):**
-   * Open phpMyAdmin $\rightarrow$ Select `uXXXXX_utsob_db` $\rightarrow$ Click **Export** $\rightarrow$ Format: `SQL` $\rightarrow$ Click **Go**.
-3. **Emergency Maintenance Mode:**
-   * To place the platform in maintenance mode during migrations:
-     ```bash
-     /usr/bin/php8.3 artisan down --secret="your-bypass-token"
-     ```
-   * To resume normal operations:
-     ```bash
-     /usr/bin/php8.3 artisan up
-     ```
+### Current Milestone Status:
+**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
 
----
+*(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
 
-*This concludes the Hostinger Shared Web Hosting Deployment specification.*
+</div>

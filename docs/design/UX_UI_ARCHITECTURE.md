@@ -2,7 +2,7 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/design/UX_UI_ARCHITECTURE.md`  
-**Status:** Revised & Approved (Revision 01)  
+**Status:** Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval  
 **Date:** 2026-11-27  
 **Author:** Principal UX Architect & Design Systems Lead  
 
@@ -61,7 +61,7 @@ UTSOB rejects generic clip-art invitations and chaotic, flashing web templates i
 ### Interface Suite A: Public Website & Discovery
 
 #### A1. Editorial Homepage (`/`)
-* **Purpose:** Educates visitors, showcases live interactive invitation demos, communicates emotional and cultural value, and encourages prospective hosts to register.
+* **Purpose:** Educates visitors, showcases live interactive invitation demos, communicates emotional and cultural value, and encourages prospective creators to register.
 * **Component Inventory:**
   * `Hero Section`: Headline ("Life’s Greatest Moments Deserve More Than a Text Message"), dual-CTA ("Explore Templates" & "Register for Creator Access"), and a real-time floating 3D phone mockup running an interactive invitation.
   * `Category Carousel`: Horizontal scrolling pill selectors (Weddings, 1st Birthdays, Anniversaries, Eid, Galas).
@@ -85,18 +85,20 @@ UTSOB rejects generic clip-art invitations and chaotic, flashing web templates i
 ### Interface Suite B: Account Onboarding & Approval Screens
 
 #### B1. User Registration Interface (`/register`)
-* **Purpose:** Collects applicant identity credentials for administrative review.
+* **Purpose:** Collects applicant identity credentials with bot-prevention defenses.
 * **Component Inventory:**
   * Clean form: Full Name, Email, Mobile Phone, Password, Password Confirmation.
+  * Hidden honeypot field (`hp_account_val`) and 3-second submission timing verification.
   * Notice box: *"UTSOB is an exclusive, free celebration platform. To maintain a spam-free environment, accounts are reviewed by our administration team prior to studio access."*
   * Submit button: *"Submit Application for Approval"*.
 
 #### B2. Account Pending Approval Screen (`/approval-pending`)
-* **Purpose:** Informs pending users of their status and prevents unauthorized access to creation tools.
+* **Purpose:** Informs pending users of their review status and email verification requirement.
 * **Component Inventory:**
   * Warm, reassuring illustration (an envelope being stamped with a wax seal).
   * Headline: *"Your Account Application is Under Review"*.
-  * Body text: *"Thank you for applying to UTSOB! Our administration team reviews every creator account to maintain high platform standards and protect our community. You will receive an email notification as soon as your account is approved (typically within 12 hours)."*
+  * Email verification status badge: `Email: Verified` (Green) or `Email: Pending Verification — Check Inbox` (Amber).
+  * Body text: *"Our administration team reviews every creator account to maintain high platform standards. You will receive an email notification as soon as your account is approved (typically within 12 hours)."*
   * Status badge: `Status: Pending Review` (Amber badge).
   * Action items: "Refresh Status" button and "Log Out" link.
 
@@ -104,13 +106,13 @@ UTSOB rejects generic clip-art invitations and chaotic, flashing web templates i
 * **Purpose:** Displays rejection notice with administrative reason and support contact link.
 
 #### B4. Account Suspended Screen (`/account-suspended`)
-* **Purpose:** Informs suspended users that access has been revoked due to policy or terms violations, displaying the reason and an appeal button.
+* **Purpose:** Informs suspended users that access has been revoked due to policy violations, displaying the reason and an appeal button. Session is terminated immediately upon status change.
 
 ---
 
 ### Interface Suite C: Approved User Dashboard (`/dashboard`)
 
-Available strictly to users with `role = 'approved_user'` (or administrative roles).
+Available strictly to users with `role = 'creator'` and `approval_status = 'approved'` (or administrative roles).
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -139,12 +141,16 @@ Available strictly to users with `role = 'approved_user'` (or administrative rol
 
 #### Detailed User Dashboard Components:
 1. **Personal Dashboard Overview:** Central command center displaying stats, recent RSVPs, and event cards.
-2. **Browse Invitation Categories (`/categories`):** Browse by event types.
-3. **Explore Templates (`/templates`):** View all templates with instant creation access.
-4. **Create Invitation (`/studio/create`):** Initiates a fresh draft.
-5. **Manage Published Invitations:** Toggle publishing status, edit details, duplicate event.
+2. **Individual Event Status Badges:**
+   * `PUBLISHED` (Green): Live and accepting RSVPs.
+   * `DRAFT` (Blue): Private and editable in studio.
+   * `SUSPENDED` (Red): Suspended by admin for moderation. Creator sees explanation tooltip and appeal link, while other events remain live.
+   * `EXPIRED` (Gray): Celebration concluded (archived).
+3. **Browse Invitation Categories (`/categories`):** Browse by event types.
+4. **Explore Templates (`/templates`):** View all templates with instant creation access.
+5. **Create Invitation (`/studio/create`):** Initiates a fresh draft.
 6. **Share Invitation Links:** Modal with WhatsApp trigger, copyable clean URL, and downloadable high-res QR code.
-7. **View Invitation Analytics & RSVPs (`/dashboard/events/{id}/rsvps`):** Headcount counters, dietary preferences, and one-click "Export to CSV".
+7. **View Invitation Analytics & RSVPs (`/dashboard/events/{id}/rsvps`):** Headcount counters, dietary preferences, and one-click "Export to CSV" with formula injection defense.
 8. **Manage Account Settings (`/settings`):** Profile details, password update, notification preferences.
 
 ---
@@ -179,7 +185,7 @@ A structured, mobile-first form customizer with real-time synchronized device pr
 * **Step 1: Basic Information:** Event Title, Honoree Names, Host Family, Language Mode (English, Bengali, or Dual-Language Toggle).
 * **Step 2: Dates & Multi-Event Itinerary:** Primary Ceremony Date/Time. Multi-Event sub-schedule builder (*Holud*, *Biye*, *Reception*) with distinct dates, dress codes, and individual venues.
 * **Step 3: Venues & Maps:** Venue Name, Physical Street Address, Google Maps link.
-* **Step 4: Image Management:** Multi-photo uploader with in-browser Canvas crop & WebP converter.
+* **Step 4: Image Management:** Multi-photo uploader with in-browser Canvas crop & WebP converter (target 300KB–800KB).
 * **Step 5: Theming & Music:** Curated color palettes, font pairings, ambient track selector or custom MP3 upload ($\le 5\text{MB}$).
 * **Step 6: Guest Settings:** RSVP toggle, RSVP deadline date, maximum plus-ones (1–5), guestbook wall toggle.
 * **Publishing Action:** 100% Free instant publishing without checkout forms or paywalls.
@@ -239,7 +245,7 @@ The public invitation page—accessible to all guests without registration or lo
 
 ### Interface Suite F: Administration Control Plane (`/admin`)
 
-Available exclusively to users with `role IN ('superadmin', 'admin')`.
+Available exclusively to users with `role IN ('superadmin', 'admin')` who have completed TOTP MFA authentication.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -265,25 +271,32 @@ Available exclusively to users with `role IN ('superadmin', 'admin')`.
 │ │ Nabila Karim  nabila@email.com  01819-556677   Today 08:30  [Review]│ │
 │ └────────────────────────────────────────────────────────────────────┘ │
 │ REVIEW MODAL:                                                          │
-│ User: Tanvir Ahmed (tanvir@email.com, IP: 103.205.x.x)                 │
+│ User: Tanvir Ahmed (tanvir@email.com, Verified: YES, IP: 103.205.x.x)  │
 │ Registered: 2026-11-27 10:14:02                                        │
 │ [ Approve Account ]   [ Reject with Reason ]   [ Close ]               │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
 #### Detailed Administration Views:
-1. **Dashboard Overview (`/admin`):** KPI metric cards (Total Registered Users, Pending Requests, Approved Users, Suspended Users, Published Events, Total RSVPs, System Health).
-2. **Pending Registration Requests (`/admin/registrations/pending`):** Queue of applicants with quick "Approve" button and "Reject" modal with required reason input.
-3. **Approved Users (`/admin/users/approved`):** Searchable table of active creators, events created, and "Suspend" action.
-4. **Rejected Users (`/admin/users/rejected`):** Archive of rejected applicants with recorded reason and "Re-evaluate" option.
-5. **Suspended Users (`/admin/users/suspended`):** Archive of suspended accounts with reason and single-click "Restore Account" action.
-6. **User Profile & Account Inspection Modal:** Deep inspection of user registration metadata and event history.
-7. **Invitation Management & Moderation (`/admin/events`):** Master feed of all celebrations, filterable by status (`draft`, `published`, `suspended`), with single-click "Suspend Event" action.
-8. **Template Management (`/admin/templates`):** CRUD interface for templates, edit JSON schemas, upload preview mockups, activate/deactivate designs.
-9. **Category Management (`/admin/categories`):** Manage celebration categories, slugs, English/Bengali titles, display order.
+1. **MFA Challenge Gate (`/admin/mfa`):** Admin enters 6-digit TOTP code from authenticator app before dashboard renders.
+2. **Dashboard Overview (`/admin`):** KPI metric cards (Total Users, Pending Requests, Approved Users, Suspended Users, Published Events, Total RSVPs, System Health).
+3. **Pending Registration Requests (`/admin/registrations/pending`):** Queue of applicants with email verification indicators, quick "Approve" button, and "Reject with Reason" modal.
+4. **Approved Users Management (`/admin/users/approved`):** Searchable table of active creators, event counts, and "Suspend" action.
+5. **Rejected Users Archive (`/admin/users/rejected`):** Archive of rejected applicants with recorded reason and "Re-evaluate" option.
+6. **Suspended Users Archive (`/admin/users/suspended`):** Archive of suspended accounts with reason and single-click "Restore Account" action.
+7. **Invitation Moderation (`/admin/events`):** Master feed of celebrations with single-click "Suspend Event" action (preserving creator account for other events).
+8. **Template Management (`/admin/templates`):** CRUD interface for template manifests and preview mockups.
+9. **Category Management (`/admin/categories`):** Manage celebration categories, display orders, and Bengali translations.
 10. **Platform Settings (`/admin/settings`):** Platform name, registration open/closed toggle, notification emails, and cache clear trigger.
-11. **Audit Logs (`/admin/audit-logs`):** Searchable, immutable chronological record of every administrative action (timestamp, admin ID, action, target entity, IP address).
+11. **Audit Logs (`/admin/audit-logs`):** Searchable, immutable record of every administrative action (timestamp, admin ID, action, target entity, IP address).
 
 ---
 
-*This concludes the revised UX/UI Architecture. Next, review `docs/architecture/TEMPLATE_ENGINE.md` for updated schema engine notes.*
+<div align="center">
+
+### Current Milestone Status:
+**Pre-Implementation Validation (Revision 01.1) — Awaiting Owner Approval**
+
+*(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
+
+</div>
