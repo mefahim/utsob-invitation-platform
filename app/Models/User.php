@@ -110,4 +110,20 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->approval_status === 'suspended';
     }
+
+    /**
+     * Check if account registration was rejected.
+     */
+    public function isRejected(): bool
+    {
+        return $this->approval_status === 'rejected';
+    }
+
+    /**
+     * Audit logs associated with this user.
+     */
+    public function auditLogs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(AuditLog::class);
+    }
 }

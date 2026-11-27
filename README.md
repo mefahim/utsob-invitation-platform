@@ -3,7 +3,7 @@
 <div align="center">
 
 ![UTSOB Banner](https://img.shields.io/badge/UTSOB-%E0%A6%89%E0%A7%8F%E0%A6%B8%E0%A6%AC-4A1521?style=for-the-badge&logoColor=D4AF37)
-![Status](https://img.shields.io/badge/Status-Phase%20A%20Completed%20(Foundation%20%26%20Environment)-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Phase%20B%20Completed%20(Auth%20%26%20Approval%20Gate)-success?style=for-the-badge)
 ![Hosting](https://img.shields.io/badge/Hosting-Hostinger%20Shared%20Hosting-blue?style=for-the-badge)
 ![Database](https://img.shields.io/badge/Database-MariaDB%20(InnoDB)-003545?style=for-the-badge)
 ![Framework](https://img.shields.io/badge/Framework-Laravel%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
@@ -154,7 +154,7 @@ UTSOB's aesthetic foundation balances timeless editorial book craft with celebra
 Engineering execution is organized into 12 rigorous, dependency-aware phases:
 
 - [x] **Phase A — Foundation & Environment:** Laravel skeleton, Tailwind CSS tokens, MariaDB/SQLite config, baseline test harness (10 tests, 56 assertions passing).
-- [ ] **Phase B — Authentication & Account Approval:** Registration flow, pending approval screen (`/approval-pending`), state machine, RBAC middleware.
+- [x] **Phase B — Authentication & Account Approval:** Registration flow, honeypot & 3s timer defenses, pending approval screen (`/approval-pending`), approval state machine, RBAC middleware, immutable `audit_logs` (37 tests, 158 assertions passing).
 - [ ] **Phase C — Public Website & Template Catalog:** Editorial homepage, template gallery, interactive iPhone 15 preview sandbox.
 - [ ] **Phase D — Schema-Driven Template Engine:** Template validator, dynamic theme compiler, initial 6 core templates in MariaDB.
 - [ ] **Phase E — Invitation Creation Studio:** Mobile form stepper, postMessage preview bridge, slug checker.

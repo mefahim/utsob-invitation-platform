@@ -33,13 +33,38 @@
                 </div>
             </a>
 
-            <nav class="flex items-center gap-4 sm:gap-6">
-                <a href="#features" class="text-sm font-medium text-utsob-noir/80 hover:text-utsob-garnet transition-colors hidden sm:inline-block">Features</a>
-                <a href="#architecture" class="text-sm font-medium text-utsob-noir/80 hover:text-utsob-garnet transition-colors hidden sm:inline-block">Architecture</a>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-utsob-emerald/10 text-utsob-emerald border border-utsob-emerald/20">
-                    <span class="w-2 h-2 rounded-full bg-utsob-emerald animate-pulse"></span>
-                    100% Free Platform
-                </span>
+            <nav class="flex items-center gap-3 sm:gap-6">
+                @auth
+                    @if(auth()->user()->isAdmin())
+                        <a href="{{ route('admin.registrations.index') }}" class="text-xs sm:text-sm font-medium text-utsob-garnet hover:text-utsob-garnet-dark font-semibold">
+                            Admin Queue
+                        </a>
+                    @endif
+
+                    @if(auth()->user()->isApproved())
+                        <a href="{{ route('dashboard') }}" class="text-xs sm:text-sm font-medium text-utsob-noir/80 hover:text-utsob-garnet transition-colors">
+                            Dashboard
+                        </a>
+                    @else
+                        <a href="{{ route('approval.pending') }}" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                            Status: {{ ucfirst(auth()->user()->approval_status) }}
+                        </a>
+                    @endif
+
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button type="submit" class="text-xs sm:text-sm text-utsob-noir/60 hover:text-red-700 transition-colors">
+                            Log Out
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="text-xs sm:text-sm font-medium text-utsob-noir/80 hover:text-utsob-garnet transition-colors">
+                        Log In
+                    </a>
+                    <a href="{{ route('register') }}" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-medium rounded-full bg-utsob-garnet text-utsob-gold hover:bg-utsob-garnet-dark border border-utsob-gold/40 shadow-sm transition-all hover:shadow-md">
+                        Apply for Access
+                    </a>
+                @endauth
             </nav>
         </div>
     </header>

@@ -73,7 +73,8 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 
 ---
 
-### Phase B — Authentication & Account Approval System
+### Phase B — Authentication & Account Approval System (Completed)
+* **Status:** Completed (37 tests, 158 assertions passing)
 * **Objectives:** Build the user registration workflow, deterministic approval state machine, role-based authorization, honeypot protection, signed email verification, and administrative notification triggers.
 * **Features:** User registration, signed email verification, login, logout, password reset, account pending screen (`/approval-pending`), account rejected/suspended notices.
 * **Technical Tasks:**

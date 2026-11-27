@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AuditLog;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+
+class UserApprovalService
+{
+    /**
+     * Approve a pending or rejected user account.
+     */
+    public function approve(User $user, ?User $admin = null): User
+    {
+        $oldStatus = $user->approval_status;
+
+        $user->forceFill([
+            'approval_status' => 'approved',
+            'approved_at' => now(),
+            'approved_by' => $admin?->id,
+            'rejection_reason' => null,
+            'suspended_at' => null,
+            'suspended_by' => null,
+        ])->save();
+
+        AuditLog::record(
+            action: 'user.approved',
+            userId: $admin?->id ?? auth()->id() ?? $user->id,
+            target: $user,
+            oldValues: ['approval_status' => $oldStatus],
+            newValues: [
+                'approval_status' => 'approved',
+                'approved_at' => (string) $user->approved_at,
+                'approved_by' => $admin?->id,
+            ]
+        );
+
+        return $user;
+    }
+
+    /**
+     * Reject a user registration request with a reason.
+     */
+    public function reject(User $user, string $reason, ?User $admin = null): User
+    {
+        if (empty(trim($reason))) {
+            throw new InvalidArgumentException('Rejection reason is required.');
+        }
+
+        $oldStatus = $user->approval_status;
+
+        $user->forceFill([
+            'approval_status' => 'rejected',
+            'rejection_reason' => $reason,
+        ])->save();
+
+        AuditLog::record(
+            action: 'user.rejected',
+            userId: $admin?->id ?? auth()->id() ?? $user->id,
+            target: $user,
+            oldValues: ['approval_status' => $oldStatus],
+            newValues: [
+                'approval_status' => 'rejected',
+                'rejection_reason' => $reason,
+            ]
+        );
+
+        return $user;
+    }
+
+    /**
+     * Suspend an active or pending user account, invalidating all their sessions.
+     */
+    public function suspend(User $user, string $reason, ?User $admin = null): User
+    {
+        if (empty(trim($reason))) {
+            throw new InvalidArgumentException('Suspension reason is required.');
+        }
+
+        $oldStatus = $user->approval_status;
+
+        $user->forceFill([
+            'approval_status' => 'suspended',
+            'suspended_at' => now(),
+            'suspended_by' => $admin?->id,
+            'rejection_reason' => $reason,
+        ])->save();
+
+        // Immediate session invalidation across all devices via database session store
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+
+        AuditLog::record(
+            action: 'user.suspended',
+            userId: $admin?->id ?? auth()->id() ?? $user->id,
+            target: $user,
+            oldValues: ['approval_status' => $oldStatus],
+            newValues: [
+                'approval_status' => 'suspended',
+                'rejection_reason' => $reason,
+                'suspended_at' => (string) $user->suspended_at,
+                'suspended_by' => $admin?->id,
+            ]
+        );
+
+        return $user;
+    }
+}
