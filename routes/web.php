@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Studio\MediaController;
 use App\Http\Controllers\Studio\SlugCheckController;
 use App\Http\Controllers\Studio\StudioController;
 use App\Http\Controllers\TemplateCatalogController;
@@ -29,6 +30,7 @@ Route::get('/lang/{locale}', function (string $locale) {
 
 // Slug check endpoint
 Route::get('/api/slugs/check', [SlugCheckController::class, 'check'])->name('api.slugs.check');
+Route::get('/api/media/ambient-library', [MediaController::class, 'ambientLibrary'])->name('api.media.ambient-library');
 
 // Template Discovery & Preview
 Route::get('/templates', [TemplateCatalogController::class, 'index'])->name('templates.index');
@@ -108,6 +110,11 @@ Route::middleware(['auth', 'account.approved'])->group(function () {
     Route::get('/studio/{event:slug}', [StudioController::class, 'edit'])->name('studio.edit');
     Route::post('/studio/{event:slug}/autosave', [StudioController::class, 'autosave'])->name('studio.autosave');
     Route::get('/studio/{event:slug}/preview-frame', [StudioController::class, 'previewFrame'])->name('studio.preview-frame');
+
+    // Media & Asset Upload Handlers
+    Route::post('/studio/{event:slug}/media/upload-image', [MediaController::class, 'uploadImage'])->name('studio.media.upload-image');
+    Route::post('/studio/{event:slug}/media/upload-audio', [MediaController::class, 'uploadAudio'])->name('studio.media.upload-audio');
+    Route::delete('/studio/{event:slug}/media/{mediaAsset}', [MediaController::class, 'destroy'])->name('studio.media.destroy');
 });
 
 /*

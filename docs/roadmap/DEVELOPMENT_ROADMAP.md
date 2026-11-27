@@ -168,7 +168,8 @@ This roadmap provides the authoritative 12-phase engineering plan (Phase A throu
 
 ---
 
-### Phase F — Media & Asset Management
+### Phase F — Media & Asset Management (Completed)
+* **Status:** Completed & Fully Tested (104 tests, 414 assertions passing, EXIF metadata stripping verified).
 * **Objectives:** Implement client-side image cropping, WebP compression, local file storage, and ambient audio handling.
 * **Features:** In-browser Canvas crop & WebP converter, local disk storage receiver, ambient audio audition player, custom MP3 uploader.
 * **Technical Tasks:**

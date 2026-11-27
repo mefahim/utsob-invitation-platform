@@ -134,4 +134,12 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Event::class);
     }
+
+    /**
+     * Media assets uploaded by this user.
+     */
+    public function mediaAssets(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(MediaAsset::class);
+    }
 }

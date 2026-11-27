@@ -16,10 +16,16 @@
 
     <div class="grid grid-cols-3 gap-3">
         @foreach($photos as $photo)
-            <div class="h-28 sm:h-36 rounded-xl border border-[var(--utsob-color-secondary,#D4AF37)]/30 flex items-center justify-center text-center p-2 text-white text-[11px] font-semibold shadow-sm overflow-hidden"
-                 style="background: {{ $photo['color'] ?? '#4A1521' }};">
-                <span class="opacity-90">{{ $photo['title'] }}</span>
-            </div>
+            @if(!empty($photo['url']))
+                <div class="h-28 sm:h-36 rounded-xl border border-[var(--utsob-color-secondary,#D4AF37)]/30 shadow-sm overflow-hidden bg-stone-100 group relative">
+                    <img src="{{ $photo['url'] }}" alt="{{ $photo['title'] ?? 'Gallery Photo' }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                </div>
+            @else
+                <div class="h-28 sm:h-36 rounded-xl border border-[var(--utsob-color-secondary,#D4AF37)]/30 flex items-center justify-center text-center p-2 text-white text-[11px] font-semibold shadow-sm overflow-hidden"
+                     style="background: {{ $photo['color'] ?? '#4A1521' }};">
+                    <span class="opacity-90">{{ $photo['title'] ?? '' }}</span>
+                </div>
+            @endif
         @endforeach
     </div>
 </div>

@@ -4,6 +4,9 @@
 
 @section('content')
     <div x-data="utsobStudioApp()" x-init="init()" class="min-h-screen bg-stone-50 pb-16">
+        <!-- Hidden Audition Audio Player Element -->
+        <audio id="auditionAudioPlayer" class="hidden"></audio>
+
         <!-- Top Studio Command Bar -->
         <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 px-4 sm:px-8 py-3">
             <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
@@ -74,7 +77,7 @@
             </div>
         </header>
 
-        <!-- Stepper Navigation Header -->
+        <!-- Stepper Navigation Header (7 Steps) -->
         <div class="bg-white border-b border-stone-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 overflow-x-auto no-scrollbar">
                 <nav class="flex items-center gap-1 sm:gap-2 min-w-max">
@@ -347,11 +350,121 @@
                         </button>
                     </div>
 
-                    <!-- STEP 4: RSVP & GUESTBOOK -->
+                    <!-- STEP 4: MEDIA & AMBIENT AUDIO -->
                     <div x-show="currentStep === 4" x-cloak class="space-y-6">
                         <div class="border-b border-stone-100 pb-4">
                             <h2 class="text-xl font-display font-bold text-utsob-noir">
-                                {{ __('4. RSVP & Guestbook Management') }}
+                                {{ __('4. Media & Ambient Music') }}
+                            </h2>
+                            <p class="text-xs text-stone-500 mt-1 font-serif">
+                                {{ __('Select background ambient celebration music and upload gallery photos with in-browser cropping.') }}
+                            </p>
+                        </div>
+
+                        <!-- Ambient Audio Selection -->
+                        <div class="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-sm font-bold text-stone-900 flex items-center gap-1.5">
+                                        <span>🎵</span>
+                                        <span>{{ __('Background Ambient Music') }}</span>
+                                    </h3>
+                                    <p class="text-xs text-stone-500">{{ __('Plays softly when the guest breaks the envelope wax seal.') }}</p>
+                                </div>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                                    {{ __('Royalty-Free') }}
+                                </span>
+                            </div>
+
+                            <!-- Track list -->
+                            <div class="space-y-2">
+                                <template x-for="track in ambientTracks" :key="track.id">
+                                    <div class="p-3 rounded-xl border transition flex items-center justify-between gap-3"
+                                         :class="selectedAudioId === track.id ? 'border-utsob-gold bg-amber-50/60 ring-1 ring-utsob-gold' : 'border-stone-200 bg-white hover:bg-stone-50'">
+                                        <div class="flex items-center gap-3">
+                                            <input type="radio" 
+                                                   name="ambient_track" 
+                                                   :value="track.id" 
+                                                   :checked="selectedAudioId === track.id"
+                                                   @change="selectAmbientTrack(track)" 
+                                                   class="text-utsob-garnet focus:ring-utsob-gold cursor-pointer">
+                                            <div>
+                                                <div class="text-xs font-bold text-stone-800" x-text="track.title"></div>
+                                                <div class="text-[11px] text-stone-500 font-serif" x-text="track.title_bn + ' • ' + track.category"></div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Play/Pause Audition Button -->
+                                        <button type="button"
+                                                @click="toggleAudition(track)"
+                                                class="px-3 py-1 rounded-lg text-xs font-semibold border flex items-center gap-1 transition"
+                                                :class="playingTrackId === track.id ? 'bg-utsob-garnet text-utsob-gold border-utsob-garnet shadow-sm' : 'bg-stone-100 hover:bg-stone-200 text-stone-700 border-stone-300'">
+                                            <span x-text="playingTrackId === track.id ? '❚❚' : '▶'"></span>
+                                            <span x-text="playingTrackId === track.id ? '{{ __('Pause') }}' : '{{ __('Audition') }}'"></span>
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- Custom MP3 Upload -->
+                            <div class="pt-3 border-t border-stone-200">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-stone-700">{{ __('Or Upload Custom Audio (MP3/WAV)') }}</div>
+                                        <div class="text-[11px] text-stone-500">{{ __('Max file size 5MB. Must be valid MP3 or WAV.') }}</div>
+                                    </div>
+                                    <label class="cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-700 transition">
+                                        <span>{{ __('Upload MP3') }}</span>
+                                        <input type="file" accept="audio/mpeg,audio/mp3,audio/wav" class="hidden" @change="uploadCustomAudio($event)">
+                                    </label>
+                                </div>
+                                <div x-show="customAudioName" class="mt-2 text-xs text-emerald-700 font-medium">
+                                    ✓ {{ __('Uploaded') }}: <span x-text="customAudioName"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Celebration Photo Gallery Uploader & Canvas Cropper -->
+                        <div class="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-sm font-bold text-stone-900 flex items-center gap-1.5">
+                                        <span>📷</span>
+                                        <span>{{ __('Celebration Photos & Gallery') }}</span>
+                                    </h3>
+                                    <p class="text-xs text-stone-500">{{ __('Crop photos client-side to WebP format before uploading.') }}</p>
+                                </div>
+                                <label class="cursor-pointer px-4 py-2 rounded-xl text-xs font-semibold bg-utsob-garnet hover:bg-utsob-garnet-dark text-utsob-gold border border-utsob-gold/40 shadow-sm transition">
+                                    <span>+ {{ __('Add Photo') }}</span>
+                                    <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="onImageSelectedForCrop($event)">
+                                </label>
+                            </div>
+
+                            <!-- Photos Thumbnails Grid -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <template x-for="(photo, pIdx) in galleryPhotos" :key="pIdx">
+                                    <div class="h-28 rounded-xl border border-stone-200 bg-white p-1 relative shadow-sm group overflow-hidden">
+                                        <img :src="photo.url" class="w-full h-full object-cover rounded-lg">
+                                        <button type="button"
+                                                @click="removePhoto(pIdx)"
+                                                class="absolute top-2 right-2 w-6 h-6 rounded-full bg-stone-900/80 text-white flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition hover:bg-rose-600">
+                                            ✕
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <div x-show="galleryPhotos.length === 0" class="text-center py-6 border-2 border-dashed border-stone-200 rounded-xl text-xs text-stone-400">
+                                {{ __('No custom photos added yet. Click "+ Add Photo" to crop and upload.') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 5: RSVP & GUESTBOOK -->
+                    <div x-show="currentStep === 5" x-cloak class="space-y-6">
+                        <div class="border-b border-stone-100 pb-4">
+                            <h2 class="text-xl font-display font-bold text-utsob-noir">
+                                {{ __('5. RSVP & Guestbook Management') }}
                             </h2>
                             <p class="text-xs text-stone-500 mt-1 font-serif">
                                 {{ __('Collect attendance confirmations and heartfelt wishes from your guests.') }}
@@ -406,11 +519,11 @@
                         </div>
                     </div>
 
-                    <!-- STEP 5: THEME & COLOR CUSTOMIZATION -->
-                    <div x-show="currentStep === 5" x-cloak class="space-y-6">
+                    <!-- STEP 6: THEME & COLOR CUSTOMIZATION -->
+                    <div x-show="currentStep === 6" x-cloak class="space-y-6">
                         <div class="border-b border-stone-100 pb-4">
                             <h2 class="text-xl font-display font-bold text-utsob-noir">
-                                {{ __('5. Theme Palette & Aesthetics') }}
+                                {{ __('6. Theme Palette & Aesthetics') }}
                             </h2>
                             <p class="text-xs text-stone-500 mt-1 font-serif">
                                 {{ __('Personalize color tokens. Changes reflect instantaneously in the live sandbox.') }}
@@ -463,11 +576,11 @@
                         </div>
                     </div>
 
-                    <!-- STEP 6: REVIEW & READY -->
-                    <div x-show="currentStep === 6" x-cloak class="space-y-6">
+                    <!-- STEP 7: REVIEW & READY -->
+                    <div x-show="currentStep === 7" x-cloak class="space-y-6">
                         <div class="border-b border-stone-100 pb-4">
                             <h2 class="text-xl font-display font-bold text-utsob-noir">
-                                {{ __('6. Review & Publication Readiness') }}
+                                {{ __('7. Review & Publication Readiness') }}
                             </h2>
                             <p class="text-xs text-stone-500 mt-1 font-serif">
                                 {{ __('Review your celebration details. 100% Free publishing is available in the next phase.') }}
@@ -490,6 +603,8 @@
                                 <div>📅 <strong>{{ __('Date') }}:</strong> <span x-text="date || 'Not set'"></span></div>
                                 <div>⏰ <strong>{{ __('Time') }}:</strong> <span x-text="time || 'Not set'"></span></div>
                                 <div>📍 <strong>{{ __('Venue') }}:</strong> <span x-text="venue || 'Not set'"></span></div>
+                                <div>🎵 <strong>{{ __('Audio') }}:</strong> <span x-text="selectedAudioTitle"></span></div>
+                                <div>📷 <strong>{{ __('Photos') }}:</strong> <span x-text="galleryPhotos.length + ' uploaded'"></span></div>
                                 <div>💌 <strong>{{ __('RSVP') }}:</strong> <span x-text="rsvpEnabled ? 'Enabled' : 'Disabled'"></span></div>
                             </div>
                         </div>
@@ -510,14 +625,14 @@
                         </button>
 
                         <div class="flex items-center gap-2">
-                            <template x-if="currentStep < 6">
+                            <template x-if="currentStep < 7">
                                 <button type="button"
                                         @click="currentStep++"
                                         class="px-6 py-2 rounded-xl text-xs font-semibold bg-utsob-garnet hover:bg-utsob-garnet-dark text-utsob-gold shadow-sm transition">
                                     {{ __('Next Step') }} →
                                 </button>
                             </template>
-                            <template x-if="currentStep === 6">
+                            <template x-if="currentStep === 7">
                                 <button type="button"
                                         @click="forceSave(true)"
                                         class="px-6 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition">
@@ -560,6 +675,64 @@
             </div>
         </main>
 
+        <!-- In-Browser HTML5 Canvas Cropping Modal -->
+        <div x-show="cropperModalOpen" 
+             x-cloak 
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur"
+             @keydown.escape.window="closeCropper()">
+            
+            <div class="w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-stone-200 space-y-4 p-6">
+                <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <h3 class="font-display font-bold text-base text-utsob-noir">
+                        {{ __('Crop & Optimize Photo') }}
+                    </h3>
+                    <button type="button" @click="closeCropper()" class="text-stone-400 hover:text-stone-600 text-sm font-bold">
+                        ✕
+                    </button>
+                </div>
+
+                <!-- Canvas Preview Area -->
+                <div class="relative w-full h-72 bg-stone-900 rounded-2xl overflow-hidden flex items-center justify-center select-none cursor-move"
+                     @mousedown="startPan($event)"
+                     @mousemove="doPan($event)"
+                     @mouseup="endPan()"
+                     @mouseleave="endPan()"
+                     @touchstart="startPan($event.touches[0])"
+                     @touchmove="doPan($event.touches[0])"
+                     @touchend="endPan()">
+                    <canvas id="cropCanvas" width="320" height="320" class="rounded-xl shadow-lg border border-white/20"></canvas>
+                </div>
+
+                <!-- Controls: Zoom & Aspect Ratio -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-xs text-stone-600">
+                        <span>{{ __('Zoom') }}:</span>
+                        <input type="range" min="1" max="3" step="0.05" x-model="cropperZoom" @input="redrawCanvas()" class="w-2/3 accent-utsob-garnet">
+                        <span x-text="Math.round(cropperZoom * 100) + '%'" class="w-12 text-right font-mono font-bold"></span>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-2 pt-1">
+                        <button type="button" @click="setAspectRatio('1:1')" :class="cropperAspect === '1:1' ? 'bg-utsob-garnet text-utsob-gold' : 'bg-stone-100 text-stone-700'" class="px-3 py-1 rounded-lg text-xs font-semibold">1:1 Square</button>
+                        <button type="button" @click="setAspectRatio('4:5')" :class="cropperAspect === '4:5' ? 'bg-utsob-garnet text-utsob-gold' : 'bg-stone-100 text-stone-700'" class="px-3 py-1 rounded-lg text-xs font-semibold">4:5 Portrait</button>
+                        <button type="button" @click="setAspectRatio('16:9')" :class="cropperAspect === '16:9' ? 'bg-utsob-garnet text-utsob-gold' : 'bg-stone-100 text-stone-700'" class="px-3 py-1 rounded-lg text-xs font-semibold">16:9 Banner</button>
+                    </div>
+                </div>
+
+                <!-- Action Footer -->
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-stone-100">
+                    <button type="button" @click="closeCropper()" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100">
+                        {{ __('Cancel') }}
+                    </button>
+                    <button type="button" @click="saveCroppedImage()" :disabled="cropperUploading" class="px-5 py-2 rounded-xl text-xs font-semibold bg-utsob-garnet hover:bg-utsob-garnet-dark text-utsob-gold shadow-sm flex items-center gap-1.5">
+                        <template x-if="cropperUploading">
+                            <span class="animate-spin w-3.5 h-3.5 border-2 border-utsob-gold border-t-transparent rounded-full"></span>
+                        </template>
+                        <span>{{ __('Crop & Convert to WebP') }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- Mobile Live Preview Modal -->
         <div x-show="previewModalOpen" 
              x-cloak 
@@ -597,9 +770,10 @@
                     { label: '{{ __('1. Basics') }}' },
                     { label: '{{ __('2. Date & Time') }}' },
                     { label: '{{ __('3. Rituals') }}' },
-                    { label: '{{ __('4. RSVP') }}' },
-                    { label: '{{ __('5. Theme') }}' },
-                    { label: '{{ __('6. Review') }}' }
+                    { label: '{{ __('4. Media & Audio') }}' },
+                    { label: '{{ __('5. RSVP') }}' },
+                    { label: '{{ __('6. Theme') }}' },
+                    { label: '{{ __('7. Review') }}' }
                 ],
 
                 // Form Fields
@@ -617,6 +791,26 @@
                 countdownLabel: @json($event->payload_data['sections'][2]['content']['label'] ?? 'Countdown to the Auspicious Moment'),
 
                 itineraries: @json($event->payload_data['sections'][3]['content']['itineraries'] ?? []),
+
+                // Media & Ambient Audio Fields
+                ambientTracks: [],
+                selectedAudioId: @json($event->payload_data['ambient_audio']['id'] ?? 'shehnai-sitar-harmony'),
+                selectedAudioTitle: 'Shehnai & Sitar Harmony',
+                customAudioName: @json($event->payload_data['ambient_audio']['file_name'] ?? ''),
+                playingTrackId: null,
+                galleryPhotos: @json($event->payload_data['sections'][6]['content']['photos'] ?? []),
+
+                // Canvas Cropper State
+                cropperModalOpen: false,
+                cropperUploading: false,
+                cropperZoom: 1,
+                cropperAspect: '1:1',
+                cropImg: null,
+                cropOffsetX: 0,
+                cropOffsetY: 0,
+                isPanning: false,
+                panStartX: 0,
+                panStartY: 0,
 
                 rsvpEnabled: @json($event->payload_data['sections'][4]['enabled'] ?? true),
                 rsvpDeadline: @json($event->payload_data['sections'][4]['content']['deadline'] ?? ''),
@@ -642,13 +836,232 @@
                     message: 'Current URL'
                 },
 
-                init() {
+                async init() {
+                    // Fetch ambient audio library
+                    try {
+                        const res = await fetch('{{ route('api.media.ambient-library') }}');
+                        const data = await res.json();
+                        if (data.tracks) {
+                            this.ambientTracks = data.tracks;
+                            const current = this.ambientTracks.find(t => t.id === this.selectedAudioId);
+                            if (current) this.selectedAudioTitle = current.title;
+                        }
+                    } catch (e) {}
+
                     // Set up iframe ACK listener
                     window.addEventListener('message', (e) => {
                         if (e.data && e.data.type === 'UTSOB_FRAME_READY') {
                             this.broadcastToIframe();
                         }
                     });
+                },
+
+                // Audio Controls
+                selectAmbientTrack(track) {
+                    this.selectedAudioId = track.id;
+                    this.selectedAudioTitle = track.title;
+                    this.customAudioName = '';
+                    this.onFieldChanged();
+                },
+
+                toggleAudition(track) {
+                    const player = document.getElementById('auditionAudioPlayer');
+                    if (this.playingTrackId === track.id) {
+                        player.pause();
+                        this.playingTrackId = null;
+                    } else {
+                        player.src = track.preview_url;
+                        player.play().catch(() => {});
+                        this.playingTrackId = track.id;
+                    }
+
+                    player.onended = () => {
+                        this.playingTrackId = null;
+                    };
+                },
+
+                async uploadCustomAudio(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('{{ __('Audio file exceeds 5MB limit.') }}');
+                        return;
+                    }
+
+                    const formData = new FormData();
+                    formData.append('audio', file);
+
+                    try {
+                        const res = await fetch('{{ route('studio.media.upload-audio', $event->slug) }}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            },
+                            body: formData
+                        });
+                        const data = await res.json();
+                        if (data.success && data.asset) {
+                            this.customAudioName = data.asset.file_name;
+                            this.selectedAudioId = 'custom';
+                            this.selectedAudioTitle = data.asset.file_name;
+                            this.onFieldChanged();
+                        } else {
+                            alert(data.message || '{{ __('Upload failed.') }}');
+                        }
+                    } catch (e) {
+                        alert('{{ __('Upload failed.') }}');
+                    }
+                },
+
+                // Photo Gallery & Cropper Controls
+                onImageSelectedForCrop(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('{{ __('Image file exceeds 5MB limit.') }}');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            this.cropImg = img;
+                            this.cropperZoom = 1;
+                            this.cropOffsetX = 0;
+                            this.cropOffsetY = 0;
+                            this.cropperModalOpen = true;
+                            this.$nextTick(() => this.redrawCanvas());
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                },
+
+                setAspectRatio(aspect) {
+                    this.cropperAspect = aspect;
+                    this.redrawCanvas();
+                },
+
+                redrawCanvas() {
+                    const canvas = document.getElementById('cropCanvas');
+                    if (!canvas || !this.cropImg) return;
+                    const ctx = canvas.getContext('2d');
+
+                    let targetW = 320;
+                    let targetH = 320;
+                    if (this.cropperAspect === '4:5') {
+                        targetW = 280;
+                        targetH = 350;
+                    } else if (this.cropperAspect === '16:9') {
+                        targetW = 360;
+                        targetH = 202;
+                    }
+
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    // Compute aspect fill
+                    const scale = Math.max(targetW / this.cropImg.width, targetH / this.cropImg.height) * this.cropperZoom;
+                    const drawW = this.cropImg.width * scale;
+                    const drawH = this.cropImg.height * scale;
+
+                    const x = (targetW - drawW) / 2 + this.cropOffsetX;
+                    const y = (targetH - drawH) / 2 + this.cropOffsetY;
+
+                    ctx.drawImage(this.cropImg, x, y, drawW, drawH);
+                },
+
+                startPan(e) {
+                    this.isPanning = true;
+                    this.panStartX = e.clientX || e.pageX;
+                    this.panStartY = e.clientY || e.pageY;
+                },
+
+                doPan(e) {
+                    if (!this.isPanning) return;
+                    const currentX = e.clientX || e.pageX;
+                    const currentY = e.clientY || e.pageY;
+                    this.cropOffsetX += (currentX - this.panStartX);
+                    this.cropOffsetY += (currentY - this.panStartY);
+                    this.panStartX = currentX;
+                    this.panStartY = currentY;
+                    this.redrawCanvas();
+                },
+
+                endPan() {
+                    this.isPanning = false;
+                },
+
+                closeCropper() {
+                    this.cropperModalOpen = false;
+                    this.cropImg = null;
+                },
+
+                saveCroppedImage() {
+                    const canvas = document.getElementById('cropCanvas');
+                    if (!canvas) return;
+
+                    this.cropperUploading = true;
+
+                    // Convert Canvas to WebP blob in-browser
+                    canvas.toBlob(async (blob) => {
+                        if (!blob) {
+                            this.cropperUploading = false;
+                            return;
+                        }
+
+                        const formData = new FormData();
+                        formData.append('image', blob, 'celebration-photo.webp');
+
+                        try {
+                            const res = await fetch('{{ route('studio.media.upload-image', $event->slug) }}', {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                    'Accept': 'application/json'
+                                },
+                                body: formData
+                            });
+
+                            const data = await res.json();
+                            this.cropperUploading = false;
+
+                            if (data.success && data.asset) {
+                                this.galleryPhotos.push({
+                                    url: data.asset.url,
+                                    title: 'Celebration Photo',
+                                    id: data.asset.id
+                                });
+                                this.closeCropper();
+                                this.onFieldChanged();
+                            } else {
+                                alert(data.message || '{{ __('Upload failed.') }}');
+                            }
+                        } catch (err) {
+                            this.cropperUploading = false;
+                            alert('{{ __('Upload failed.') }}');
+                        }
+                    }, 'image/webp', 0.85);
+                },
+
+                removePhoto(idx) {
+                    const removed = this.galleryPhotos.splice(idx, 1)[0];
+                    if (removed && removed.id) {
+                        fetch(`/studio/{{ $event->slug }}/media/${removed.id}`, {
+                            method: 'DELETE',
+                            headers: {
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            }
+                        }).catch(() => {});
+                    }
+                    this.onFieldChanged();
                 },
 
                 onTitleChanged() {
@@ -771,6 +1184,11 @@
                         template_id: @json($template->slug),
                         template_version: @json($template->version ?? '1.0.0'),
                         locale_config: { primary_locale: '{{ app()->getLocale() }}' },
+                        ambient_audio: {
+                            id: this.selectedAudioId,
+                            title: this.selectedAudioTitle,
+                            file_name: this.customAudioName
+                        },
                         theme: {
                             colors: this.themeColors,
                             typography: @json($event->payload_data['theme']['typography'] ?? [])
@@ -827,6 +1245,14 @@
                                 order: 6,
                                 enabled: this.guestbookEnabled,
                                 content: { allow_wishes: true }
+                            },
+                            {
+                                type: 'photo_gallery',
+                                order: 7,
+                                enabled: this.galleryPhotos.length > 0,
+                                content: {
+                                    photos: this.galleryPhotos
+                                }
                             }
                         ]
                     };

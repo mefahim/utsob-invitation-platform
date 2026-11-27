@@ -56,6 +56,11 @@ class Event extends Model
         return $this->status === 'published';
     }
 
+    public function mediaAssets(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(MediaAsset::class);
+    }
+
     public static function generateUniqueSlug(string $title): string
     {
         $base = Str::slug($title);
