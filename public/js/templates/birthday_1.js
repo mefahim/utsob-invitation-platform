@@ -245,9 +245,11 @@
         const coverScene = root.querySelector('.sc-cover');
         const pullZone = root.querySelector('.pull-zone');
         const pullArrow = root.querySelector('.pull-arrow');
+        const coverHint = root.querySelector('.cover-hint');
         const tapOpenBtn = root.querySelector('.cover-hint .soft-link');
 
-        let dragStart = null;
+        let dragStartX = null;
+        let dragStartY = null;
 
         function openCover() {
             if (isOpened) return;
@@ -261,50 +263,101 @@
                 playWithFadeIn(bgMusic);
             }
 
-            coverScene.classList.add('opened');
+            if (coverScene) {
+                coverScene.classList.add('opened');
+            }
 
             setTimeout(() => {
-                coverScene.classList.add('push');
+                if (coverScene) coverScene.classList.add('push');
                 setTimeout(() => {
                     playSound('paper');
-                    coverScene.classList.remove('on');
+                    if (coverScene) coverScene.classList.remove('on');
                     initCandleScene();
                 }, 650);
             }, 500);
         }
 
+        // Tap open button or hint
+        if (tapOpenBtn) {
+            tapOpenBtn.classList.add('on');
+            tapOpenBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openCover();
+            });
+            tapOpenBtn.addEventListener('touchend', (e) => {
+                e.stopPropagation();
+                openCover();
+            });
+        }
+        if (coverHint) {
+            coverHint.addEventListener('click', openCover);
+        }
+
+        function handleDragStart(clientX, clientY) {
+            dragStartX = clientX;
+            dragStartY = clientY;
+            getAudioContext();
+        }
+
+        function handleDragMove(clientX, clientY) {
+            if (dragStartX === null) return;
+            const dx = clientX - dragStartX;
+            if (pullArrow) {
+                pullArrow.style.transform = `translateX(${Math.max(-40, Math.min(60, dx))}px)`;
+            }
+            if (Math.abs(dx) > 40) {
+                dragStartX = null;
+                dragStartY = null;
+                openCover();
+            }
+        }
+
+        function handleDragEnd(clientX, clientY) {
+            if (dragStartX === null) return;
+            const dx = Math.abs(clientX - dragStartX);
+            const dy = Math.abs(clientY - dragStartY);
+            dragStartX = null;
+            dragStartY = null;
+            if (pullArrow) pullArrow.style.transform = '';
+            if (dx < 15 && dy < 15) {
+                openCover();
+            }
+        }
+
         if (pullZone) {
             pullZone.addEventListener('pointerdown', (e) => {
-                dragStart = { x: e.clientX, y: e.clientY };
+                handleDragStart(e.clientX, e.clientY);
                 try { pullZone.setPointerCapture(e.pointerId); } catch (err) {}
-                getAudioContext();
             });
-
             pullZone.addEventListener('pointermove', (e) => {
-                if (!dragStart) return;
-                const dx = e.clientX - dragStart.x;
-                if (pullArrow) {
-                    pullArrow.style.transform = `translateX(${Math.max(-40, Math.min(60, dx))}px)`;
-                }
-                if (Math.abs(dx) > 55) {
-                    dragStart = null;
-                    openCover();
-                }
+                handleDragMove(e.clientX, e.clientY);
+            });
+            pullZone.addEventListener('pointerup', (e) => {
+                handleDragEnd(e.clientX, e.clientY);
+            });
+            pullZone.addEventListener('pointercancel', () => {
+                dragStartX = null;
+                dragStartY = null;
+                if (pullArrow) pullArrow.style.transform = '';
             });
 
-            const endDrag = (e) => {
-                if (!dragStart) return;
-                const dx = Math.abs(e.clientX - dragStart.x);
-                const dy = Math.abs(e.clientY - dragStart.y);
-                dragStart = null;
-                if (pullArrow) pullArrow.style.transform = '';
-                if (dx < 8 && dy < 8) {
-                    openCover();
+            pullZone.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches[0]) {
+                    handleDragStart(e.touches[0].clientX, e.touches[0].clientY);
                 }
-            };
+            }, { passive: true });
+            pullZone.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) {
+                    handleDragMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            pullZone.addEventListener('touchend', (e) => {
+                if (e.changedTouches && e.changedTouches[0]) {
+                    handleDragEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+                }
+            }, { passive: true });
 
-            pullZone.addEventListener('pointerup', endDrag);
-            pullZone.addEventListener('pointercancel', () => { dragStart = null; if (pullArrow) pullArrow.style.transform = ''; });
+            pullZone.addEventListener('click', openCover);
             pullZone.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -313,9 +366,17 @@
             });
         }
 
-        if (tapOpenBtn) {
-            setTimeout(() => tapOpenBtn.classList.add('on'), 2500);
-            tapOpenBtn.addEventListener('click', openCover);
+        // Tapping anywhere on the cover image also triggers opening
+        if (coverScene) {
+            const coverImg = coverScene.querySelector('img.full');
+            if (coverImg) {
+                coverImg.style.cursor = 'pointer';
+                coverImg.addEventListener('click', (e) => {
+                    if (!e.target.closest('.lang')) {
+                        openCover();
+                    }
+                });
+            }
         }
 
         setTimeout(() => {
