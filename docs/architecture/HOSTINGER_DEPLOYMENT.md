@@ -2,9 +2,13 @@
 
 **Platform Name:** **UTSOB** (উৎসব) — Free Digital Invitation & Celebration Platform  
 **Document:** `docs/architecture/HOSTINGER_DEPLOYMENT.md`  
-**Status:** Revision 01.2 Complete — Awaiting Owner Approval  
-**Date:** 2026-11-27  
-**Author:** Principal Systems Architect & Hostinger Infrastructure Specialist  
+**Status:** **Production Verified & Live on https://wish.profahim.com**  
+**Date:** 2026-11-28  
+**Live URL:** `https://wish.profahim.com`  
+**Database:** MariaDB 11.8 (`u263467780_wish686`)  
+**PHP Runtime:** PHP 8.4 (`/opt/alt/php84/usr/bin/php`) on LiteSpeed Web Server  
+**Application Path:** `/home/u263467780/domains/profahim.com/wish_app`  
+**Web Root:** `/home/u263467780/domains/profahim.com/public_html/wish`  
 
 ---
 
@@ -234,8 +238,8 @@ MAIL_FROM_NAME="UTSOB"
 <div align="center">
 
 ### Current Milestone Status:
-**Revision 01.2 Complete — Awaiting Owner Approval**
+**Phase L Completed — Production Verified & Live on https://wish.profahim.com**
 
-*(Implementation has not been started. Awaiting explicit owner authorization before beginning Phase A).*
+*(UTSOB is fully deployed and operational on Hostinger Shared Web Hosting).*
 
 </div>

@@ -3,12 +3,15 @@
 <div align="center">
 
 ![UTSOB Banner](https://img.shields.io/badge/UTSOB-%E0%A6%89%E0%A7%8F%E0%A6%B8%E0%A6%AC-4A1521?style=for-the-badge&logoColor=D4AF37)
-![Status](https://img.shields.io/badge/Status-Phase%20K%20Completed%20(Security%20Hardening%2C%20QA%20%26%20Performance)-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Phase%20L%20Completed%20(Production%20Live)-success?style=for-the-badge)
+[![Live Production](https://img.shields.io/badge/Production-wish.profahim.com-0E3B2F?style=for-the-badge&logo=googlechrome&logoColor=D4AF37)](https://wish.profahim.com)
 ![Hosting](https://img.shields.io/badge/Hosting-Hostinger%20Shared%20Hosting-blue?style=for-the-badge)
 ![Database](https://img.shields.io/badge/Database-MariaDB%20(InnoDB)-003545?style=for-the-badge)
 ![Framework](https://img.shields.io/badge/Framework-Laravel%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
 
 **An original, 100% free, mobile-first web platform for designing and publishing high-craft interactive digital invitations and milestone celebration microsites.**
+
+🌐 **Live Production:** [wish.profahim.com](https://wish.profahim.com) • [Templates](https://wish.profahim.com/templates) • [Studio](https://wish.profahim.com/studio)
 
 [Documentation Index](#-documentation-index) • [Core Differentiators](#-core-differentiators) • [Architecture](#-system-architecture) • [Roadmap](#-development-roadmap) • [Getting Started](#-getting-started)
 
@@ -169,7 +172,7 @@ Engineering execution is organized into 12 rigorous, dependency-aware phases:
 - [x] **Phase I — Admin Dashboard & Governance:** TOTP MFA gate, KPI overview dashboard, registration review queue, user moderation with session purge, celebration moderation, template/category CRUD, platform settings, and immutable audit logs (162 tests, 631 assertions passing).
 - [x] **Phase J — Analytics, Notifications & Platform Settings:** Host RSVP dashboard, CSV export with formula injection defense (CWE-1236), registration & RSVP email notifications, live creator metrics (179 tests, 722 assertions passing).
 - [x] **Phase K — Security Hardening, QA & Performance:** OWASP Top 10 hardening, security headers, custom error pages, WCAG 2.1 AA accessibility, MariaDB composite indexing (196 tests, 805 assertions passing).
-- [ ] **Phase L — Hostinger Production Deployment:** Directory isolation (`public_html`), MariaDB migration, cron scheduling, SSL.
+- [x] **Phase L — Hostinger Production Deployment:** Directory isolation outside web root (`wish_app`), document root (`public_html/wish`), MariaDB 11.8 migration & seeding, master cron scheduling, SSL verification live on https://wish.profahim.com (196 tests passing).
 
 ---
 
