@@ -15,9 +15,11 @@
     <!-- Scoped Template Stylesheet -->
     @php
         $cssSlug = str_replace('-', '_', $template->slug);
+        $cssPath = public_path("css/templates/{$cssSlug}.css");
+        $cssVersion = file_exists($cssPath) ? filemtime($cssPath) : time();
     @endphp
-    @if(file_exists(public_path("css/templates/{$cssSlug}.css")))
-        <link rel="stylesheet" href="{{ asset("css/templates/{$cssSlug}.css") }}">
+    @if(file_exists($cssPath))
+        <link rel="stylesheet" href="{{ asset("css/templates/{$cssSlug}.css") }}?v={{ $cssVersion }}">
     @endif
 
     <style>

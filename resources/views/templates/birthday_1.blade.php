@@ -55,8 +55,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600&family=Atma:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Galada&family=Great+Vibes&family=Hind+Siliguri:wght@400;500;600&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
 
+@php
+    $b1CssPath = public_path('css/templates/birthday_1.css');
+    $b1CssVersion = file_exists($b1CssPath) ? filemtime($b1CssPath) : time();
+    $b1JsPath = public_path('js/templates/birthday_1.js');
+    $b1JsVersion = file_exists($b1JsPath) ? filemtime($b1JsPath) : time();
+@endphp
 <!-- Scoped Template Stylesheet -->
-<link rel="stylesheet" href="{{ asset('css/templates/birthday_1.css') }}">
+<link rel="stylesheet" href="{{ asset('css/templates/birthday_1.css') }}?v={{ $b1CssVersion }}">
 
 <div class="b1-stage">
     <div id="utsobBirthday1Root" 
@@ -518,4 +524,4 @@
 </div>
 
 <!-- Standalone Interaction Engine Script -->
-<script src="{{ asset('js/templates/birthday_1.js') }}"></script>
+<script src="{{ asset('js/templates/birthday_1.js') }}?v={{ $b1JsVersion }}"></script>
