@@ -46,7 +46,7 @@
 
     <script>window.utsobEventSlug = "{{ $event->slug }}";</script>
 
-    @if(!empty($audioUrl))
+    @if(!empty($audioUrl) && ($template->slug ?? '') !== 'birthday-1')
         <!-- Floating Ambient Audio Player Widget -->
         <aside aria-label="Audio controls" class="fixed top-20 right-4 sm:right-6 z-40" x-data="utsobAudioWidget()" x-cloak>
             <button type="button"
@@ -161,6 +161,7 @@
         </div>
     </div>
 
+    @if(($template->slug ?? '') !== 'birthday-1')
     <!-- Branded Platform Footer -->
     <footer class="w-full border-t border-utsob-gold/20 bg-utsob-garnet-dark text-utsob-cream/80 py-8">
         <div class="max-w-4xl mx-auto px-4 text-center space-y-2">
@@ -173,6 +174,7 @@
             </p>
         </div>
     </footer>
+    @endif
 
     @livewireScripts
     <script>

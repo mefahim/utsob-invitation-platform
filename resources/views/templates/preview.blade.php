@@ -143,6 +143,11 @@
                         </div>
                     </div>
 
+                    @if($template->slug === 'birthday-1')
+                        <div class="w-full h-full">
+                            @include('templates.birthday_1', ['data' => $event, 'theme' => $theme, 'isEmbed' => true])
+                        </div>
+                    @else
                     <!-- Envelope Front View (Before Unfolding) -->
                     <div x-show="!envelopeOpen" x-transition:enter="transition ease-out duration-300"
                          x-transition:enter-start="opacity-0 scale-95"
@@ -248,6 +253,7 @@
                             Crafted with UTSOB • Free Celebration Studio
                         </div>
                     </div>
+                    @endif
 
                     <!-- Bottom iOS Home Swipe Bar -->
                     <div class="sticky bottom-2 left-1/2 -translate-x-1/2 w-32 h-1 bg-stone-400 rounded-full mx-auto"></div>

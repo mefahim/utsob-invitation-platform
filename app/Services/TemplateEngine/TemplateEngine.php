@@ -38,6 +38,49 @@ class TemplateEngine
             $template = $templateModel;
         }
 
+        // Dedicated custom experiential template view check (e.g. birthday_1)
+        $normalizedSlug = str_replace('-', '_', $template->slug);
+        $customView = null;
+        if (\Illuminate\Support\Facades\View::exists("templates.{$normalizedSlug}")) {
+            $customView = "templates.{$normalizedSlug}";
+        } elseif (\Illuminate\Support\Facades\View::exists("templates.{$template->slug}")) {
+            $customView = "templates.{$template->slug}";
+        }
+
+        if ($customView !== null) {
+            $theme = array_merge(
+                $template->default_theme ?? [],
+                $payload['theme'] ?? []
+            );
+
+            $data = $payload['data'] ?? ($payload['sample_event'] ?? ($template->default_theme['sample_event'] ?? []));
+
+            $customHtml = \Illuminate\Support\Facades\View::make($customView, [
+                'template' => $template,
+                'theme' => $theme,
+                'payload' => $payload,
+                'data' => $data,
+                'isEmbed' => $payload['is_embed'] ?? false,
+            ])->render();
+
+            $finalHtml = <<<HTML
+<div class="utsob-theme-scope">
+    <div class="utsob-template-canvas">
+{$customHtml}
+    </div>
+</div>
+HTML;
+
+            $renderTimeMs = (microtime(true) - $startTime) * 1000;
+
+            return [
+                'html' => $finalHtml,
+                'css_variables' => '',
+                'inline_style' => '',
+                'render_time_ms' => round($renderTimeMs, 2),
+            ];
+        }
+
         // 1. Resolve Theme
         $theme = array_merge(
             $template->default_theme ?? [],

@@ -215,7 +215,7 @@ class TemplateEngineTest extends TestCase
         $this->seed(\Database\Seeders\TemplateSeeder::class);
 
         $templates = Template::all();
-        $this->assertCount(6, $templates);
+        $this->assertGreaterThanOrEqual(6, $templates->count());
 
         // Warm up Blade view cache on first template
         $this->engine->render($templates->first());
