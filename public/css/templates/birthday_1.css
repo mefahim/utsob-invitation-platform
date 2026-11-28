@@ -8,7 +8,7 @@
   --ink: #4a1020; --ink-2: #6e2433; --plum: #2b1838; --muted: #6b4c44;
   --gold: #a8823a; --rose: #8e1f33;
   --shadow: 0 10px 24px rgba(60,25,20,.22), 0 2px 5px rgba(60,25,20,.18);
-  --f-display: var(--font-mayukh), "Galada", "Tiro Bangla", serif;
+  --f-display: "Galada", "Noto Serif Bengali", "Tiro Bangla", serif;
   --f-hand: "Atma", "Galada", cursive;
   --f-body: "Hind Siliguri", "Anek Bangla", sans-serif;
   --f-label: "Anek Bangla", "Hind Siliguri", sans-serif;
@@ -68,10 +68,10 @@
 .b1 .hand-hint { font-family: var(--f-hand); font-size: 19px; line-height: 1.4; color: var(--ink); text-align: center; text-shadow: 0 0 10px rgba(250,244,232,.9); }
 .b1[data-lang="en"] .hand-hint { font-size: 24px; }
 .b1 .soft-link { min-height: 44px; padding: 0 12px; font-family: var(--f-label); font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-.b1 .cover-for { position: absolute; top: max(8%, 56px); left: 0; right: 0; text-align: center; font-family: var(--f-display); font-size: 30px; color: var(--ink);
+.b1 .cover-for { position: absolute; top: max(8%, 56px); left: 0; right: 0; text-align: center; font-family: var(--f-display); font-size: 32px; font-weight: 700; color: var(--ink);
   opacity: 0; transform: translateY(8px); transition: opacity 1.2s ease .3s, transform 1.2s ease .3s; text-shadow: 0 0 14px rgba(250,244,232,.9); }
 .b1[data-lang="en"] .cover-for { font-size: 38px; }
-.b1 .ready .cover-for { opacity: 1; transform: none; }
+.b1 .ready .cover-for, .b1.ready .cover-for, .b1 .sc-cover.ready .cover-for { opacity: 1; transform: none; }
 .b1 .pull-zone { position: absolute; left: 10%; right: 10%; height: 18%; cursor: grab; touch-action: none; }
 .b1 .pull-arrow { position: absolute; left: 50%; top: 50%; width: 120px; height: 2px; margin: -1px 0 0 -10px; background: linear-gradient(90deg, rgba(74,16,32,0), rgba(74,16,32,.65)); border-radius: 2px; animation: b1-pullhint 2.2s ease-in-out infinite; }
 .b1 .pull-arrow::after { content: ""; position: absolute; right: -2px; top: -5px; width: 10px; height: 10px; border-top: 2px solid rgba(74,16,32,.7); border-right: 2px solid rgba(74,16,32,.7); transform: rotate(45deg); }

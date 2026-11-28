@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Template;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\View;
+use Illuminate\View\View as ViewResponse;
 
 class TemplatePreviewController extends Controller
 {
     /**
-     * Show the interactive iPhone 15 device sandbox for a given template.
+     * Show the interactive device sandbox or standalone preview for a given template.
+     * Custom full-canvas templates (such as birthday-1) render directly full-screen,
+     * while modular slot-based templates render in the device sandbox.
      */
-    public function show(string $slug): View
+    public function show(string $slug): ViewResponse
     {
         $template = Template::active()
             ->with('category')
@@ -28,6 +31,16 @@ class TemplatePreviewController extends Controller
             'audio_title' => 'Celebration Rag',
             'quote' => 'Two hearts joined in celebratory elegance.',
         ];
+
+        $normalizedSlug = str_replace('-', '_', $template->slug);
+
+        if ($template->slug === 'birthday-1' || View::exists("templates.{$template->slug}") || View::exists("templates.{$normalizedSlug}")) {
+            return view('templates.standalone_preview', [
+                'template' => $template,
+                'theme' => $defaultTheme,
+                'event' => $sampleEvent,
+            ]);
+        }
 
         return view('templates.preview', [
             'template' => $template,

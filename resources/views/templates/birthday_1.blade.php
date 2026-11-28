@@ -423,10 +423,15 @@
             </div>
 
             <div class="cover-hint">
-                <p class="hand-hint" data-bn="ফিতাটা টেনে খোলো" data-en="Pull the ribbon to open">ফিতাটা টেনে খোলো</p>
+                <p class="hand-hint" data-bn="ফিতেটা টেনে খোলো" data-en="Pull the ribbon to open">ফিতেটা টেনে খোলো</p>
                 <button type="button" class="soft-link" tabindex="-1" data-bn="অথবা এখানে ট্যাপ করো" data-en="or just tap here">
                     অথবা এখানে ট্যাপ করো
                 </button>
+            </div>
+
+            <!-- Brand Aesthetic Watermark -->
+            <div class="cover-watermark" aria-hidden="true" style="position: absolute; right: 18px; bottom: 18px; font-family: var(--f-display); font-size: 22px; color: rgba(168, 130, 58, 0.45); pointer-events: none; z-index: 10;">
+                উৎসব
             </div>
         </section>
 

@@ -318,7 +318,10 @@
             tapOpenBtn.addEventListener('click', openCover);
         }
 
-        setTimeout(() => coverScene && coverScene.classList.add('ready'), 300);
+        setTimeout(() => {
+            if (coverScene) coverScene.classList.add('ready');
+            root.classList.add('ready');
+        }, 100);
 
         // ------------------------------------------
         // C. Polaroid Candle & Wish Scene
@@ -918,11 +921,16 @@
         root.querySelectorAll('.rv:not(.in)').forEach(el => rvObserver.observe(el));
     };
 
-    // Auto-initialize if root present on DOMContentLoaded
-    document.addEventListener('DOMContentLoaded', () => {
+    // Auto-initialize if root present
+    function autoInit() {
         const root = document.querySelector('.b1');
         if (root) {
-            window.initBirthday1Template(root.id || 'birthday1Root');
+            window.initBirthday1Template(root.id || 'utsobBirthday1Root');
         }
-    });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', autoInit);
+    } else {
+        autoInit();
+    }
 })();
