@@ -3,6 +3,7 @@
         Options -MultiViews -Indexes
     </IfModule>
 
+    DirectorySlash Off
     RewriteEngine On
 
     # Handle Authorization Header
@@ -12,6 +13,9 @@
     # Handle X-XSRF-Token Header
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Specific rewrite for template catalog route
+    RewriteRule ^templates/?$ index.php [L]
 
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
